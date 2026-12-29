@@ -2,7 +2,7 @@
 
 TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Five sample tasks show how work moves from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done).
 
-![TaskFlow board with two tasks to do, one in progress and two completed](docs/board.png)
+![TaskFlow board with five sample cards, each with a pencil button to edit and a trash button to delete](docs/board.png)
 
 ## Run locally
 
@@ -19,11 +19,13 @@ Open [the local board](http://127.0.0.1:5500/) and press `Ctrl+C` in the termina
 
 ## Try it
 
-1. Select **Dodaj zadanie** (Add task) and type a title.
-2. Press Enter or select **Dodaj zadanie** in the dialog. The card appears at the top of **Do zrobienia** and the count increases by one.
-3. Open the dialog again. Press Escape or select **Anuluj** (Cancel) to discard the draft.
+1. Select **Dodaj zadanie** (Add task), type “Buy milk” and press Enter. The new card appears at the top of **Do zrobienia** and the count increases by one.
+2. Select the pencil on that card, change the title to “Buy bread” and select **Zapisz zmiany** (Save changes). The card stays in place.
+3. Select the trash button on the same card. Check that the dialog shows “Buy bread”, then select **Usuń zadanie** (Delete task). The count returns to two.
 
-**Reloading resets the board.** New tasks live only on the current page. The earlier [v0.1.0 release](https://github.com/feel-relieved/taskflow/releases/tag/v0.1.0) is a static preview.
+Press Escape or select **Anuluj** (Cancel) in any dialog to leave the board unchanged.
+
+**Reloading restores the five sample cards.** Added tasks, edits and deletions last only until you reload the page.
 
 ## Workflow
 
