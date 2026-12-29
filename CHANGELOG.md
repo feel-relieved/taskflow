@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+
+- Edit a task title with the pencil button. The card stays in place and the column count stays the same. [PR #13](https://github.com/feel-relieved/taskflow/pull/13)
+- Delete a task with the trash button. The confirmation dialog shows the current title, even after an edit. Confirming removes only the selected card and updates the column count. [PR #14](https://github.com/feel-relieved/taskflow/pull/14)
+
+Press Escape or select **Anuluj** to cancel either action. **Reloading the page restores the five sample cards** and discards all changes.
+
 ## 0.2.0
 
 ### Added
