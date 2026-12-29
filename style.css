@@ -113,6 +113,12 @@ li .task-action {
   background: #e8f0ff;
 }
 
+.delete-task:hover,
+.delete-task:focus-visible {
+  color: #b42332;
+  background: #ffedf0;
+}
+
 h1,
 h2 {
   display: flex;
@@ -256,13 +262,33 @@ input[aria-invalid="true"] {
   gap: 0.75rem;
 }
 
+#cancel-delete,
 #cancel-task {
   background: #eef3fb;
   color: #233b5b;
 }
 
+#cancel-delete:hover,
 #cancel-task:hover {
   background: #e0e9f8;
+}
+
+#delete-title {
+  max-height: 35vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #f3f7fc;
+}
+
+#confirm-delete {
+  background: #b42332;
+}
+
+#confirm-delete:hover {
+  background: #901c28;
 }
 
 @media (max-width: 25rem) {
