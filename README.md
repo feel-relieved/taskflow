@@ -1,13 +1,13 @@
 # TaskFlow
 
-TaskFlow is a static Kanban board built with HTML and CSS. Five sample tasks show how work moves from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done).
+TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Five sample tasks show how work moves from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done).
 
 ![TaskFlow board with two tasks to do, one in progress and two completed](docs/board.png)
 
 ## Run locally
 
-1. Download **Source code (zip)** from [Releases](https://github.com/feel-relieved/taskflow/releases) and extract it, or clone the repository.
-2. Open `index.html` in a browser. Keep `style.css` and `landscape.svg` in the same folder as the HTML file.
+1. Clone the repository or download and extract **Code → Download ZIP** from the branch you want to try. For a specific published version, see [Releases](https://github.com/feel-relieved/taskflow/releases).
+2. Open `index.html` in a browser. Keep `script.js`, `style.css` and `landscape.svg` in the same folder as the HTML file.
 
 If your browser restricts local files, run this command from the folder containing `index.html` with Python 3 installed.
 
@@ -19,9 +19,11 @@ Open [the local board](http://127.0.0.1:5500/) and press `Ctrl+C` in the termina
 
 ## Try it
 
-Narrow the window to see the columns stack. To try the card counters, add a new `<li>` inside one of the lists in `index.html`, save the file and reload the page.
+1. Select **Dodaj zadanie** (Add task) and type a title.
+2. Press Enter or select **Dodaj zadanie** in the dialog. The card appears at the top of **Do zrobienia** and the count increases by one.
+3. Open the dialog again. Press Escape or select **Anuluj** (Cancel) to discard the draft.
 
-In v0.1.0 the task list lives in the HTML. Creating, editing, moving and saving tasks in the browser are planned for later versions.
+**Reloading resets the board.** New tasks live only on the current page. The earlier [v0.1.0 release](https://github.com/feel-relieved/taskflow/releases/tag/v0.1.0) is a static preview.
 
 ## Workflow
 

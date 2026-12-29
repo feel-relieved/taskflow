@@ -5,17 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TaskFlow – Kanban board</title>
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
   </head>
   <body>
-    <header>
+    <header lang="pl">
       <h1>TaskFlow</h1>
-      <p lang="pl">Tablica zadań</p>
+      <button id="open-task" type="button" aria-haspopup="dialog" hidden>
+        <span aria-hidden="true">+</span> Dodaj zadanie
+      </button>
+      <p>Tablica zadań</p>
     </header>
 
     <main aria-label="Kanban board">
       <section aria-labelledby="todo">
         <h2 id="todo" lang="pl">Do zrobienia</h2>
-        <ul>
+        <ul id="todo-list" aria-live="polite">
           <li>Style the task cards</li>
           <li>Check the board on mobile</li>
         </ul>
@@ -36,5 +40,20 @@
         </ul>
       </section>
     </main>
+
+    <dialog id="task-dialog" lang="pl" aria-labelledby="dialog-title">
+      <form id="task-form" novalidate>
+        <h2 id="dialog-title">Nowe zadanie</h2>
+        <label for="task-title">Nazwa zadania</label>
+        <input id="task-title" type="text" placeholder="Np. Przejrzeć kod"
+               required autofocus aria-describedby="title-error">
+        <p id="title-error" role="alert"></p>
+        <p class="hint">Zadanie pojawi się w kolumnie „Do zrobienia” i zniknie po odświeżeniu strony.</p>
+        <div class="actions">
+          <button id="cancel-task" type="button">Anuluj</button>
+          <button type="submit">Dodaj zadanie</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>
