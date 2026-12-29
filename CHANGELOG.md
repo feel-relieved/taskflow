@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+### Added
+
+- Select **Dodaj zadanie**, enter a title and press Enter or click **Dodaj zadanie** in the dialog. The new card appears at the top of **Do zrobienia** and the count increases by one. [PR #8](https://github.com/feel-relieved/taskflow/pull/8)
+- The form rejects empty titles and titles containing only spaces. Press Escape or select **Anuluj** to discard a draft.
+
+**Reloading the page clears new tasks** and restores the five sample cards.
+
 ## 0.1.0 — 2026-12-29
 
 ### Added
