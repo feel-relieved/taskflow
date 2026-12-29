@@ -5,6 +5,34 @@ const form = document.querySelector("#task-form");
 const titleInput = document.querySelector("#task-title");
 const titleError = document.querySelector("#title-error");
 const todoList = document.querySelector("#todo-list");
+const taskActions = document.querySelector("#task-actions");
+const dialogTitle = document.querySelector("#dialog-title");
+const submitButton = form.querySelector('button[type="submit"]');
+const hint = form.querySelector(".hint");
+let editingTask = null;
+
+function openTaskForm(task = null) {
+  editingTask = task;
+  dialogTitle.textContent = task ? "Edytuj zadanie" : "Nowe zadanie";
+  submitButton.textContent = task ? "Zapisz zmiany" : "Dodaj zadanie";
+  hint.hidden = Boolean(task);
+  titleInput.value = task ? task.querySelector("span").textContent : "";
+  dialog.showModal();
+  if (task) titleInput.select();
+}
+
+function setTaskTitle(task, title) {
+  task.querySelector("span").textContent = title;
+  task.querySelector(".edit-task").setAttribute("aria-label", `Edytuj zadanie „${title}”`);
+}
+
+function prepareTask(task, title = task.textContent) {
+  task.replaceChildren(document.createElement("span"), taskActions.content.cloneNode(true));
+  setTaskTitle(task, title);
+  task.querySelector(".edit-task").addEventListener("click", () => openTaskForm(task));
+}
+
+document.querySelectorAll("main li").forEach((task) => prepareTask(task));
 
 function clearError() {
   titleInput.removeAttribute("aria-invalid");
@@ -12,12 +40,13 @@ function clearError() {
 }
 
 openButton.hidden = false;
-openButton.addEventListener("click", () => dialog.showModal());
+openButton.addEventListener("click", () => openTaskForm());
 cancelButton.addEventListener("click", () => dialog.close());
 titleInput.addEventListener("input", clearError);
 
 // The browser also closes the dialog when the user presses Escape.
 dialog.addEventListener("close", () => {
+  editingTask = null;
   form.reset();
   clearError();
 });
@@ -33,9 +62,14 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
-  const task = document.createElement("li");
-  task.lang = "pl";
-  task.textContent = title;
-  todoList.prepend(task);
+  if (editingTask) {
+    setTaskTitle(editingTask, title);
+    editingTask.lang = "pl";
+  } else {
+    const task = document.createElement("li");
+    task.lang = "pl";
+    prepareTask(task, title);
+    todoList.prepend(task);
+  }
   dialog.close();
 });
