@@ -107,6 +107,12 @@ li .task-action {
   color: #526b8b;
 }
 
+.edit-task:hover,
+.edit-task:focus-visible {
+  color: #1847b3;
+  background: #e8f0ff;
+}
+
 .delete-task:hover,
 .delete-task:focus-visible {
   color: #b42332;
@@ -243,6 +249,10 @@ input[aria-invalid="true"] {
   color: #475e7c;
   font-size: 0.875rem;
   margin: 0.75rem 0 1.5rem;
+}
+
+.hint[hidden] + .actions {
+  margin-top: 1.5rem;
 }
 
 .actions {

@@ -10,15 +10,35 @@ const deleteDialog = document.querySelector("#delete-dialog");
 const deleteTitle = document.querySelector("#delete-title");
 const cancelDelete = document.querySelector("#cancel-delete");
 const confirmDelete = document.querySelector("#confirm-delete");
+const dialogTitle = document.querySelector("#dialog-title");
+const submitButton = form.querySelector('button[type="submit"]');
+const hint = form.querySelector(".hint");
+let editingTask = null;
 let taskToDelete = null;
+
+function openTaskForm(task = null) {
+  editingTask = task;
+  dialogTitle.textContent = task ? "Edytuj zadanie" : "Nowe zadanie";
+  submitButton.textContent = task ? "Zapisz zmiany" : "Dodaj zadanie";
+  hint.hidden = Boolean(task);
+  titleInput.value = task ? task.querySelector("span").textContent : "";
+  dialog.showModal();
+  if (task) titleInput.select();
+}
+
+function setTaskTitle(task, title) {
+  task.querySelector("span").textContent = title;
+  task.querySelector(".edit-task").setAttribute("aria-label", `Edytuj zadanie „${title}”`);
+  task.querySelector(".delete-task").setAttribute("aria-label", `Usuń zadanie „${title}”`);
+}
 
 function prepareTask(task, title = task.textContent) {
   const label = document.createElement("span");
-  label.textContent = title;
   task.replaceChildren(label, taskActions.content.cloneNode(true));
-  const deleteButton = task.querySelector(".delete-task");
-  deleteButton.setAttribute("aria-label", `Usuń zadanie „${title}”`);
-  deleteButton.addEventListener("click", () => {
+  setTaskTitle(task, title);
+
+  task.querySelector(".edit-task").addEventListener("click", () => openTaskForm(task));
+  task.querySelector(".delete-task").addEventListener("click", () => {
     taskToDelete = task;
     deleteTitle.textContent = label.textContent;
     deleteDialog.showModal();
@@ -46,12 +66,13 @@ function clearError() {
 }
 
 openButton.hidden = false;
-openButton.addEventListener("click", () => dialog.showModal());
+openButton.addEventListener("click", () => openTaskForm());
 cancelButton.addEventListener("click", () => dialog.close());
 titleInput.addEventListener("input", clearError);
 
 // The browser also closes the dialog when the user presses Escape.
 dialog.addEventListener("close", () => {
+  editingTask = null;
   form.reset();
   clearError();
 });
@@ -67,9 +88,14 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
-  const task = document.createElement("li");
-  task.lang = "pl";
-  prepareTask(task, title);
-  todoList.prepend(task);
+  if (editingTask) {
+    setTaskTitle(editingTask, title);
+    editingTask.lang = "pl";
+  } else {
+    const task = document.createElement("li");
+    task.lang = "pl";
+    prepareTask(task, title);
+    todoList.prepend(task);
+  }
   dialog.close();
 });
