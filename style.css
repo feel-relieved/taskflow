@@ -26,6 +26,9 @@ main {
 }
 
 header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
   padding-block: 2rem clamp(2.5rem, 4.5vw, 4.5rem);
 }
 
@@ -36,6 +39,7 @@ h1 {
 }
 
 header p {
+  grid-column: 1 / -1;
   margin: clamp(2rem, 11vw - 5.25rem, 3.5rem) 0 0;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 750;
@@ -60,7 +64,7 @@ section {
   box-shadow: 0 8px 24px #234d7d0d;
 }
 
-h2 {
+section h2 {
   margin: 0.125rem 2.25rem 1.25rem 0.25rem;
   font-size: 1.125rem;
   letter-spacing: -0.025em;
@@ -100,7 +104,7 @@ h1::before {
   clip-path: polygon(0 5%, 100% 5%, 84% 29%, 0 29%, 0 40%, 75% 40%, 59% 64%, 0 64%, 0 75%, 50% 75%, 34% 99%, 0 99%);
 }
 
-h2::before {
+section h2::before {
   content: "";
   flex-shrink: 0;
   width: 1rem;
@@ -137,6 +141,112 @@ section::after {
   font-weight: 650;
   line-height: 1.75rem;
   text-align: center;
+}
+
+/* Task creation */
+button,
+input {
+  font: inherit;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1rem;
+}
+
+button {
+  border: 0;
+  background: #245cda;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:hover {
+  background: #1847b3;
+}
+
+#open-task span {
+  margin-right: 0.25rem;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+:focus-visible {
+  outline: 3px solid #1853c7;
+  outline-offset: 3px;
+}
+
+dialog {
+  width: min(91%, 28rem);
+  padding: clamp(1.125rem, 4vw, 2rem);
+  border: 0;
+  border-radius: 1.25rem;
+  color: inherit;
+  box-shadow: 0 1.5rem 5rem #13254840;
+}
+
+dialog::backdrop {
+  background: #10244666;
+}
+
+dialog h2 {
+  margin: 0 0 1.25rem;
+  letter-spacing: -0.035em;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  border: 1px solid #9cacbf;
+  color: inherit;
+}
+
+input[aria-invalid="true"] {
+  outline-color: #b42332;
+  border-color: #b42332;
+}
+
+#title-error {
+  color: #b42332;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: #475e7c;
+  font-size: 0.875rem;
+  margin: 0.75rem 0 1.5rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+#cancel-task {
+  background: #eef3fb;
+  color: #233b5b;
+}
+
+#cancel-task:hover {
+  background: #e0e9f8;
+}
+
+@media (max-width: 25rem) {
+  button {
+    font-size: 0.875rem;
+    padding-inline: 0.75rem;
+    min-height: 2.75rem;
+  }
+
+  h1 {
+    font-size: 1.25rem;
+  }
 }
 
 @media (min-width: 96rem) {
