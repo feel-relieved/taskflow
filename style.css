@@ -9,6 +9,16 @@ body {
   font: 1rem/1.5 system-ui, sans-serif;
 }
 
+/* Keep the landscape in proportion and fade its edges on wide screens. */
+body::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 32rem;
+  background: url("landscape.svg") 65% top / clamp(66rem, 100%, 96rem) auto no-repeat;
+}
+
 header,
 main {
   width: min(91%, 72rem);
@@ -16,7 +26,7 @@ main {
 }
 
 header {
-  padding-block: 2rem 3.5rem;
+  padding-block: 2rem clamp(2.5rem, 4.5vw, 4.5rem);
 }
 
 h1 {
@@ -26,7 +36,7 @@ h1 {
 }
 
 header p {
-  margin: 3.5rem 0 0;
+  margin: clamp(2rem, 11vw - 5.25rem, 3.5rem) 0 0;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 750;
   line-height: 1.15;
@@ -41,6 +51,8 @@ main {
 }
 
 section {
+  position: relative;
+  counter-reset: tasks;
   padding: 1.125rem;
   border: 1px solid white;
   border-radius: 1.25rem;
@@ -49,7 +61,7 @@ section {
 }
 
 h2 {
-  margin: 0.125rem 0.25rem 1.25rem;
+  margin: 0.125rem 2.25rem 1.25rem 0.25rem;
   font-size: 1.125rem;
   letter-spacing: -0.025em;
 }
@@ -63,6 +75,7 @@ ul {
 }
 
 li {
+  counter-increment: tasks;
   padding: 1.25rem;
   border: 1px solid #dfe7f1;
   border-radius: 0.875rem;
@@ -72,8 +85,85 @@ li {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 48rem) {
+h1,
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+h1::before {
+  content: "";
+  width: 1.75rem;
+  height: 1.75rem;
+  background: #245cda;
+  clip-path: polygon(0 5%, 100% 5%, 84% 29%, 0 29%, 0 40%, 75% 40%, 59% 64%, 0 64%, 0 75%, 50% 75%, 34% 99%, 0 99%);
+}
+
+h2::before {
+  content: "";
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 2px dashed #64748b;
+  border-radius: 50%;
+}
+
+#in-progress::before {
+  border: 2px solid #2862d7;
+  background: linear-gradient(90deg, #2862d7 50%, transparent 50%);
+}
+
+#done::before {
+  content: "✓" / "";
+  border: 2px solid #08795e;
+  background: #08795e;
+  color: white;
+  font: bold 0.875rem/1rem sans-serif;
+  text-align: center;
+}
+
+/* Count the cards in each column, including after a task is moved. */
+section::after {
+  content: counter(tasks) / "";
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  min-width: 1.75rem;
+  border-radius: 0.625rem;
+  background: #e2eaf5;
+  color: #465e7e;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.75rem;
+  text-align: center;
+}
+
+@media (min-width: 96rem) {
+  body::before {
+    background-position: top center;
+    mask-image: linear-gradient(90deg, transparent calc(50% - 48rem), black calc(50% - 37rem),
+      black calc(50% + 37rem), transparent calc(50% + 48rem));
+  }
+}
+
+@media (max-width: 50rem) {
   main {
     grid-template-columns: 1fr;
+  }
+
+  body::before {
+    background-size: max(100%, 48rem) auto;
+    background-position: 65% bottom;
+    height: 19.5rem;
+    mask-image: linear-gradient(transparent 38%, black 52%);
+  }
+
+  header p {
+    margin-top: 1.125rem;
+  }
+
+  header {
+    padding-bottom: 5.5rem;
   }
 }
