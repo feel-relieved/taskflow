@@ -5,6 +5,40 @@ const form = document.querySelector("#task-form");
 const titleInput = document.querySelector("#task-title");
 const titleError = document.querySelector("#title-error");
 const todoList = document.querySelector("#todo-list");
+const taskActions = document.querySelector("#task-actions");
+const deleteDialog = document.querySelector("#delete-dialog");
+const deleteTitle = document.querySelector("#delete-title");
+const cancelDelete = document.querySelector("#cancel-delete");
+const confirmDelete = document.querySelector("#confirm-delete");
+let taskToDelete = null;
+
+function prepareTask(task, title = task.textContent) {
+  const label = document.createElement("span");
+  label.textContent = title;
+  task.replaceChildren(label, taskActions.content.cloneNode(true));
+  const deleteButton = task.querySelector(".delete-task");
+  deleteButton.setAttribute("aria-label", `Usuń zadanie „${title}”`);
+  deleteButton.addEventListener("click", () => {
+    taskToDelete = task;
+    deleteTitle.textContent = label.textContent;
+    deleteDialog.showModal();
+  });
+}
+
+document.querySelectorAll("main li").forEach((task) => prepareTask(task));
+
+cancelDelete.addEventListener("click", () => deleteDialog.close());
+deleteDialog.addEventListener("close", () => {
+  taskToDelete = null;
+});
+
+confirmDelete.addEventListener("click", () => {
+  const neighbor = taskToDelete.nextElementSibling || taskToDelete.previousElementSibling;
+  const focusTarget = neighbor ? neighbor.querySelector(".delete-task") : openButton;
+  taskToDelete.remove();
+  deleteDialog.close();
+  focusTarget.focus();
+});
 
 function clearError() {
   titleInput.removeAttribute("aria-invalid");
@@ -35,7 +69,7 @@ form.addEventListener("submit", (event) => {
 
   const task = document.createElement("li");
   task.lang = "pl";
-  task.textContent = title;
+  prepareTask(task, title);
   todoList.prepend(task);
   dialog.close();
 });

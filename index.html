@@ -41,6 +41,24 @@
       </section>
     </main>
 
+    <template id="task-actions">
+      <button type="button" class="task-action delete-task" lang="pl" title="Usuń" aria-haspopup="dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18M9 6V3h6v3m4 0-1 13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 4v7m4-7v7"/>
+        </svg>
+      </button>
+    </template>
+
+    <dialog id="delete-dialog" lang="pl" aria-labelledby="delete-heading" aria-describedby="delete-title">
+      <h2 id="delete-heading">Usunąć zadanie?</h2>
+      <p id="delete-title"></p>
+      <div class="actions">
+        <button id="cancel-delete" type="button" autofocus>Anuluj</button>
+        <button id="confirm-delete" type="button">Usuń zadanie</button>
+      </div>
+    </dialog>
+
     <dialog id="task-dialog" lang="pl" aria-labelledby="dialog-title">
       <form id="task-form" novalidate>
         <h2 id="dialog-title">Nowe zadanie</h2>
