@@ -48,3 +48,15 @@ Playwright starts a temporary server on port 5517 with an isolated browser conte
 5. Review the changes before merging into `main`.
 
 See the [changelog](CHANGELOG.md) for a summary of each version.
+
+## Deploy to GitHub Pages
+
+In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions** once. The [Pages workflow](.github/workflows/pages.yml) runs when you publish a stable GitHub Release with a tag like `v0.6.0`. Pushing a branch or tag, saving a draft and publishing a prerelease leave the site unchanged.
+
+The `v0.5.0` tag predates this workflow. For the first deployment, publish that release and wait for the workflow to reach `main`.
+
+1. Open **Actions → Deploy to GitHub Pages → Run workflow**.
+2. Select `main` for the workflow and enter `v0.5.0` as the release tag.
+3. Select **Run workflow** and follow the run. After deployment, open the URL in the **deploy** job.
+
+Both paths run the browser tests on the selected release. Only after they pass does the workflow publish `index.html`, `style.css`, `script.js` and `landscape.svg`. The hosted board has its own browser storage, separate from the local board.

@@ -1,0 +1,86 @@
+name: Deploy to GitHub Pages
+run-name: Deploy ${{ github.event.release.tag_name || inputs.version }} to GitHub Pages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published stable release tag (for example v0.5.0)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      (github.event_name == 'release' && !github.event.release.prerelease && !github.event.release.draft) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ github.event.release.tag_name || inputs.version }}
+    steps:
+      - name: Verify the published stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use a tag like v0.5.0"
+            exit 1
+          fi
+          if ! published=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERSION" \
+            --jq 'select(.draft == false and .prerelease == false) | .tag_name') ||
+            [[ "$published" != "$VERSION" ]]; then
+            echo "::error::Could not verify a published stable release for $VERSION"
+            exit 1
+          fi
+
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'release' && github.sha || format('refs/tags/{0}', inputs.version) }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Run browser tests
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          npm test
+
+      - name: Collect site files
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          cp index.html style.css script.js landscape.svg "$RUNNER_TEMP/site/"
+
+      - name: Upload the tested site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
