@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+
+- Search all three columns by title. Results update as you type and ignore capitalization and surrounding spaces. Column counts show visible cards. [PR #35](https://github.com/feel-relieved/taskflow/pull/35)
+- Set a task's priority to **Niski** (Low), **Średni** (Medium) or **Wysoki** (High) when adding or editing a card. Text labels and colors identify priorities. Existing cards without a priority default to **Średni**. [PR #36](https://github.com/feel-relieved/taskflow/pull/36)
+- Combine a priority filter with title search. Press Escape in the search box to clear the text, or select **Wyczyść filtry** to reset both filters when a priority is selected. [PR #37](https://github.com/feel-relieved/taskflow/pull/37)
+- Nine new [browser tests](README.md#run-the-browser-tests) cover search, priorities, older saves and combined filters.
+
+Reloading clears both filters. With browser storage available, all cards keep their priorities and positions, including cards hidden by a filter.
+
 ## 0.5.0
 
 ### Added

@@ -1,8 +1,8 @@
 # TaskFlow
 
-TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Five sample tasks show how work moves from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done).
+TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Move tasks from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done). Search by title and filter by priority across all three columns.
 
-![TaskFlow board with five sample cards, each with a pencil button to edit and a trash button to delete](docs/board.png)
+![TaskFlow with six cards, including the high-priority task “Review board layout” in W trakcie, and search and priority controls above the board](docs/board.png)
 
 ## Run locally
 
@@ -17,13 +17,23 @@ Open [the local board](http://127.0.0.1:5500/) and press `Ctrl+C` in the termina
 
 ## Try it
 
-1. Select **Dodaj zadanie** (Add task), type “Buy milk” and press Enter. The new card appears at the top of **Do zrobienia** and the count increases by one.
-2. Select the pencil on that card, change the title to “Buy bread” and choose **W trakcie** under **Kolumna** (Column). Select **Zapisz zmiany** (Save changes). The card moves to the top of **W trakcie** and both counts update. If you only change the title, the card stays in place.
-3. Reload the page. Find “Buy bread” in **W trakcie** and select its trash button. Check the title in the dialog, then select **Usuń zadanie** (Delete task). Both columns now have their original counts.
+Start with the five sample cards in a fresh browser profile. The screenshot above shows the board after step 4.
+
+1. Select **Dodaj zadanie** (Add task), enter “Review board layout”, set **Priorytet** to **Wysoki** (High) and select **Dodaj zadanie** in the dialog. The card appears at the top of **Do zrobienia**.
+2. Type `board` in **Szukaj zadań** (Search tasks). Three titles match. Change **Wszystkie priorytety** (All priorities) to **Wysoki**. Only the new card meets both conditions. **1 z 6** means one of six cards is visible.
+3. Select the pencil on that card, choose **W trakcie** under **Kolumna** (Column) and select **Zapisz zmiany** (Save changes). The card moves to the top of **W trakcie**. You can also edit its title and priority in this dialog.
+4. Reload the page. All six cards return. The new card keeps its column and priority, while the search box clears and the priority filter resets.
+5. To restore the sample board, select the trash button on “Review board layout”, check the title and select **Usuń zadanie** (Delete task).
+
+**Clearing filters.** Press Escape in the search box to clear only the text. When a priority is selected, **Wyczyść filtry** (Clear filters) resets both controls. Column counts reflect visible cards. **Brak wyników** means no cards match.
 
 Press Escape or select **Anuluj** (Cancel) in any dialog to leave the board unchanged.
 
-**The board saves locally.** On your first visit you see five sample cards. TaskFlow saves changes in `localStorage` for the current browser profile and origin (protocol, host and port). An empty board stays empty. Clearing site data removes the saved board. Changes do not sync across devices.
+## What the browser saves
+
+Each card keeps its title, column, position and priority. The available priorities are **Niski** (Low), **Średni** (Medium) and **Wysoki** (High). New tasks default to **Średni**. Cards saved before v0.6.0 also start at **Średni**. Opening an older board leaves the original save untouched until you change the board.
+
+TaskFlow stores the full board, including hidden cards, in `localStorage` for the current browser profile and origin (protocol, host and port). An empty board stays empty. Clearing site data removes the saved board. Changes do not sync across devices.
 
 If storage is blocked or full, a warning appears and you can keep working on the page. If a save is unreadable, TaskFlow shows the sample board and pauses saving. Only choose **Zastąp uszkodzony zapis obecną tablicą** if you want to overwrite that save with the current board.
 
