@@ -1,4 +1,7 @@
 const openButton = document.querySelector("#open-task");
+const searchInput = document.querySelector("#search-title");
+const clearSearchButton = document.querySelector("#clear-search");
+const searchStatus = document.querySelector("#search-status");
 const cancelButton = document.querySelector("#cancel-task");
 const dialog = document.querySelector("#task-dialog");
 const form = document.querySelector("#task-form");
@@ -132,6 +135,36 @@ if (savedBoard) {
   document.querySelectorAll("main li").forEach((task) => prepareTask(task));
 }
 
+function filterTasks() {
+  const query = searchInput.value.trim().toLowerCase();
+  const tasks = document.querySelectorAll("main li");
+  let matches = 0;
+
+  // Keep the full board in the DOM so saveBoard also saves hidden cards.
+  for (const task of tasks) {
+    const title = task.querySelector("span").textContent;
+    task.hidden = !title.toLowerCase().includes(query);
+    if (!task.hidden) matches++;
+  }
+
+  clearSearchButton.hidden = !searchInput.value;
+  const summary = matches ? `${matches} z ${tasks.length}` : "Brak wyników";
+  searchStatus.textContent = query ? summary : "";
+}
+
+function clearSearch() {
+  searchInput.value = "";
+  filterTasks();
+  searchInput.focus();
+}
+
+document.querySelector("#task-search").hidden = false;
+searchInput.addEventListener("input", filterTasks);
+searchInput.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") clearSearch();
+});
+clearSearchButton.addEventListener("click", clearSearch);
+
 replaceSave.addEventListener("click", () => {
   canSave = true;
   saveBoard();
@@ -145,12 +178,15 @@ deleteDialog.addEventListener("close", () => {
 });
 
 confirmDelete.addEventListener("click", () => {
-  const neighbor = taskToDelete.nextElementSibling || taskToDelete.previousElementSibling;
-  const focusTarget = neighbor ? neighbor.querySelector(".delete-task") : openButton;
+  const visible = Array.from(taskToDelete.parentElement.querySelectorAll("li:not([hidden])"));
+  const index = visible.indexOf(taskToDelete);
+  const neighbor = visible[index + 1] || visible[index - 1];
+  const fallback = searchInput.value.trim() ? searchInput : openButton;
   taskToDelete.remove();
+  filterTasks();
   saveBoard();
   deleteDialog.close();
-  focusTarget.focus();
+  (neighbor ? neighbor.querySelector(".delete-task") : fallback).focus();
 });
 
 function clearError() {
@@ -196,6 +232,8 @@ form.addEventListener("submit", (event) => {
     prepareTask(task, title);
     taskLists.todo.prepend(task);
   }
+  filterTasks();
   saveBoard();
   dialog.close();
+  if (editingTask?.hidden) searchInput.focus();
 });
