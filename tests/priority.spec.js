@@ -16,7 +16,7 @@ test("a v0.5.0 board gets medium priorities without rewriting the original save 
   expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(JSON.stringify(legacy));
 
   await page.locator("#todo-list .edit-task").click();
-  await page.getByLabel("Priorytet").selectOption({ label: "Niski" });
+  await page.getByLabel("Priorytet", { exact: true }).selectOption({ label: "Niski" });
   await page.getByRole("button", { name: "Zapisz zmiany" }).click();
   await page.reload();
   await expect(page.locator(".priority")).toHaveText(["Niski", "Średni"]);
