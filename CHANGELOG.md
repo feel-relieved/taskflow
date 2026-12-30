@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+
+- TaskFlow saves additions, edits and confirmed deletions in `localStorage`. Reloading restores cards in their original columns and order. If you delete every card, the board stays empty. [PR #18](https://github.com/feel-relieved/taskflow/pull/18)
+- A warning appears if the browser blocks storage or runs out of space. If TaskFlow cannot read a saved board, it shows the sample cards and pauses saving until you choose to replace the unreadable data.
+- Seven [Playwright tests](README.md#run-the-browser-tests) cover reloads, cancellation and storage failures.
+
+**The board stays in one browser profile.** Reopen it with the same protocol, host and port. Clearing site data removes the saved board.
+
 ## 0.3.0
 
 ### Added
