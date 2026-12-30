@@ -16,6 +16,11 @@
       <p>Tablica zadań</p>
     </header>
 
+    <div id="storage-warning" lang="pl" role="status" hidden>
+      <span></span>
+      <button id="replace-save" type="button" hidden>Zastąp uszkodzony zapis obecną tablicą</button>
+    </div>
+
     <main aria-label="Kanban board">
       <section aria-labelledby="todo">
         <h2 id="todo" lang="pl">Do zrobienia</h2>
@@ -27,14 +32,14 @@
 
       <section aria-labelledby="in-progress">
         <h2 id="in-progress" lang="pl">W trakcie</h2>
-        <ul>
+        <ul id="in-progress-list">
           <li>Build the board in HTML</li>
         </ul>
       </section>
 
       <section aria-labelledby="done">
         <h2 id="done" lang="pl">Gotowe</h2>
-        <ul>
+        <ul id="done-list">
           <li>Create the repository</li>
           <li>Write the README</li>
         </ul>
@@ -72,7 +77,7 @@
         <input id="task-title" type="text" placeholder="Np. Przejrzeć kod"
                required autofocus aria-describedby="title-error">
         <p id="title-error" role="alert"></p>
-        <p class="hint">Zadanie pojawi się w kolumnie „Do zrobienia” i zniknie po odświeżeniu strony.</p>
+        <p class="hint">Zadanie trafi do kolumny „Do zrobienia”. Tablica zapisuje się tylko w tej przeglądarce na tym urządzeniu.</p>
         <div class="actions">
           <button id="cancel-task" type="button">Anuluj</button>
           <button type="submit">Dodaj zadanie</button>
