@@ -18,8 +18,8 @@ Open [the local board](http://127.0.0.1:5500/) and press `Ctrl+C` in the termina
 ## Try it
 
 1. Select **Dodaj zadanie** (Add task), type “Buy milk” and press Enter. The new card appears at the top of **Do zrobienia** and the count increases by one.
-2. Select the pencil on that card, change the title to “Buy bread” and select **Zapisz zmiany** (Save changes). The card stays in place.
-3. Reload the page. Select the trash button on the same card. Check that the dialog shows “Buy bread”, then select **Usuń zadanie** (Delete task). The count returns to its starting value.
+2. Select the pencil on that card, change the title to “Buy bread” and choose **W trakcie** under **Kolumna** (Column). Select **Zapisz zmiany** (Save changes). The card moves to the top of **W trakcie** and both counts update. If you only change the title, the card stays in place.
+3. Reload the page. Find “Buy bread” in **W trakcie** and select its trash button. Check the title in the dialog, then select **Usuń zadanie** (Delete task). Both columns now have their original counts.
 
 Press Escape or select **Anuluj** (Cancel) in any dialog to leave the board unchanged.
 

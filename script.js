@@ -4,6 +4,8 @@ const dialog = document.querySelector("#task-dialog");
 const form = document.querySelector("#task-form");
 const titleInput = document.querySelector("#task-title");
 const titleError = document.querySelector("#title-error");
+const columnField = document.querySelector("#column-field");
+const columnSelect = document.querySelector("#task-column");
 const taskLists = {
   todo: document.querySelector("#todo-list"),
   "in-progress": document.querySelector("#in-progress-list"),
@@ -89,6 +91,8 @@ function openTaskForm(task = null) {
   dialogTitle.textContent = task ? "Edytuj zadanie" : "Nowe zadanie";
   submitButton.textContent = task ? "Zapisz zmiany" : "Dodaj zadanie";
   hint.hidden = Boolean(task);
+  columnField.hidden = !task;
+  columnSelect.value = task ? task.parentElement.id : taskLists.todo.id;
   titleInput.value = task ? task.querySelector("span").textContent : "";
   dialog.showModal();
   if (task) titleInput.select();
@@ -178,8 +182,14 @@ form.addEventListener("submit", (event) => {
   }
 
   if (editingTask) {
-    setTaskTitle(editingTask, title);
-    editingTask.lang = "pl";
+    if (title !== editingTask.querySelector("span").textContent) {
+      setTaskTitle(editingTask, title);
+      editingTask.lang = "pl";
+    }
+    const destination = document.getElementById(columnSelect.value);
+    if (destination !== editingTask.parentElement) {
+      destination.prepend(editingTask);
+    }
   } else {
     const task = document.createElement("li");
     task.lang = "pl";

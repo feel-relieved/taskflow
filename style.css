@@ -188,9 +188,10 @@ section::after {
   text-align: center;
 }
 
-/* Task creation */
+/* Task dialogs */
 button,
-input {
+input,
+select {
   font: inherit;
   border-radius: 0.75rem;
   padding: 0.625rem 1rem;
@@ -241,12 +242,18 @@ label {
   font-weight: 600;
 }
 
-input {
+input,
+select {
   display: block;
   width: 100%;
   margin-top: 0.5rem;
   border: 1px solid #9cacbf;
+  background-color: white;
   color: inherit;
+}
+
+#column-field {
+  margin-top: 1rem;
 }
 
 input[aria-invalid="true"] {
