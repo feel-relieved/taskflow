@@ -62,7 +62,9 @@
       </section>
     </main>
 
-    <template id="task-actions">
+    <template id="task-card">
+      <span></span>
+      <small class="priority" lang="pl" title="Priorytet"></small>
       <button type="button" class="task-action edit-task" lang="pl" title="Edytuj" aria-haspopup="dialog">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -99,6 +101,14 @@
             <option value="todo-list">Do zrobienia</option>
             <option value="in-progress-list">W trakcie</option>
             <option value="done-list">Gotowe</option>
+          </select>
+        </div>
+        <div id="priority-field">
+          <label for="task-priority">Priorytet</label>
+          <select id="task-priority">
+            <option value="low">Niski</option>
+            <option value="medium" selected>Średni</option>
+            <option value="high">Wysoki</option>
           </select>
         </div>
         <p class="hint">Zadanie trafi do kolumny „Do zrobienia”. Tablica zapisuje się tylko w tej przeglądarce na tym urządzeniu.</p>
