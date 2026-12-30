@@ -2,6 +2,8 @@ const openButton = document.querySelector("#open-task");
 const searchInput = document.querySelector("#search-title");
 const clearSearchButton = document.querySelector("#clear-search");
 const searchStatus = document.querySelector("#search-status");
+const priorityFilter = document.querySelector("#priority-filter");
+const clearFiltersButton = document.querySelector("#clear-filters");
 const cancelButton = document.querySelector("#cancel-task");
 const dialog = document.querySelector("#task-dialog");
 const form = document.querySelector("#task-form");
@@ -151,19 +153,29 @@ if (savedBoard) {
 
 function filterTasks() {
   const query = searchInput.value.trim().toLowerCase();
+  const priority = priorityFilter.value;
   const tasks = document.querySelectorAll("main li");
   let matches = 0;
 
   // Keep the full board in the DOM so saveBoard also saves hidden cards.
   for (const task of tasks) {
     const title = task.querySelector("span").textContent;
-    task.hidden = !title.toLowerCase().includes(query);
+    const matchesTitle = title.toLowerCase().includes(query);
+    const matchesPriority = !priority || task.dataset.priority === priority;
+    task.hidden = !(matchesTitle && matchesPriority);
     if (!task.hidden) matches++;
   }
 
   clearSearchButton.hidden = !searchInput.value;
+  clearFiltersButton.hidden = !priority;
   const summary = matches ? `${matches} z ${tasks.length}` : "Brak wyników";
-  searchStatus.textContent = query ? summary : "";
+  searchStatus.textContent = query || priority ? summary : "";
+}
+
+function focusBoardControl() {
+  if (searchInput.value.trim()) searchInput.focus();
+  else if (priorityFilter.value) priorityFilter.focus();
+  else openButton.focus();
 }
 
 function clearSearch() {
@@ -172,7 +184,15 @@ function clearSearch() {
   searchInput.focus();
 }
 
-document.querySelector("#task-search").hidden = false;
+for (const [value, label] of priorityLabels) {
+  priorityFilter.add(new Option(label, value));
+}
+document.querySelector("#task-filters").hidden = false;
+priorityFilter.addEventListener("change", filterTasks);
+clearFiltersButton.addEventListener("click", () => {
+  priorityFilter.value = "";
+  clearSearch();
+});
 searchInput.addEventListener("input", filterTasks);
 searchInput.addEventListener("keydown", (event) => {
   if (event.key === "Escape") clearSearch();
@@ -195,12 +215,12 @@ confirmDelete.addEventListener("click", () => {
   const visible = Array.from(taskToDelete.parentElement.querySelectorAll("li:not([hidden])"));
   const index = visible.indexOf(taskToDelete);
   const neighbor = visible[index + 1] || visible[index - 1];
-  const fallback = searchInput.value.trim() ? searchInput : openButton;
   taskToDelete.remove();
   filterTasks();
   saveBoard();
   deleteDialog.close();
-  (neighbor ? neighbor.querySelector(".delete-task") : fallback).focus();
+  if (neighbor) neighbor.querySelector(".delete-task").focus();
+  else focusBoardControl();
 });
 
 function clearError() {
@@ -250,5 +270,5 @@ form.addEventListener("submit", (event) => {
   filterTasks();
   saveBoard();
   dialog.close();
-  if (editingTask?.hidden) searchInput.focus();
+  if (editingTask?.hidden) focusBoardControl();
 });
