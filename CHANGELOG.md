@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+### Added
+
+- Select the pencil on a card, choose **Do zrobienia**, **W trakcie** or **Gotowe** under **Kolumna**, then select **Zapisz zmiany**. The card moves to the top of the selected column and both counts update. You can rename the card at the same time. [PR #24](https://github.com/feel-relieved/taskflow/pull/24)
+- Three new [browser tests](README.md#run-the-browser-tests) cover moving cards with the keyboard, editing duplicate titles and cancelling a move.
+
+Changing only the title keeps the card in place. Press Escape or select **Anuluj** to discard changes. Boards saved in v0.4.0 still work, and reloading preserves the new column when browser storage is available.
+
 ## 0.4.0
 
 ### Added
