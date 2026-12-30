@@ -9,12 +9,17 @@ const titleInput = document.querySelector("#task-title");
 const titleError = document.querySelector("#title-error");
 const columnField = document.querySelector("#column-field");
 const columnSelect = document.querySelector("#task-column");
+const prioritySelect = document.querySelector("#task-priority");
+const defaultPriority = prioritySelect.value;
+const priorityLabels = new Map(
+  Array.from(prioritySelect.options, (option) => [option.value, option.textContent])
+);
 const taskLists = {
   todo: document.querySelector("#todo-list"),
   "in-progress": document.querySelector("#in-progress-list"),
   done: document.querySelector("#done-list")
 };
-const taskActions = document.querySelector("#task-actions");
+const taskCard = document.querySelector("#task-card");
 const deleteDialog = document.querySelector("#delete-dialog");
 const deleteTitle = document.querySelector("#delete-title");
 const cancelDelete = document.querySelector("#cancel-delete");
@@ -38,7 +43,8 @@ function showStorageWarning(message) {
 
 function isValidTask(task) {
   return task && typeof task.title === "string" && task.title.trim() !== "" &&
-    (task.lang === "pl" || task.lang === "en");
+    (task.lang === "pl" || task.lang === "en") &&
+    (task.priority === undefined || priorityLabels.has(task.priority));
 }
 
 function loadBoard() {
@@ -76,7 +82,8 @@ function saveBoard() {
   for (const [column, list] of Object.entries(taskLists)) {
     board[column] = Array.from(list.children, (task) => ({
       title: task.querySelector("span").textContent,
-      lang: task.lang || document.documentElement.lang
+      lang: task.lang || document.documentElement.lang,
+      priority: task.dataset.priority
     }));
   }
 
@@ -96,6 +103,7 @@ function openTaskForm(task = null) {
   hint.hidden = Boolean(task);
   columnField.hidden = !task;
   columnSelect.value = task ? task.parentElement.id : taskLists.todo.id;
+  prioritySelect.value = task ? task.dataset.priority : defaultPriority;
   titleInput.value = task ? task.querySelector("span").textContent : "";
   dialog.showModal();
   if (task) titleInput.select();
@@ -107,15 +115,21 @@ function setTaskTitle(task, title) {
   task.querySelector(".delete-task").setAttribute("aria-label", `Usuń zadanie „${title}”`);
 }
 
-function prepareTask(task, title = task.textContent) {
-  const label = document.createElement("span");
-  task.replaceChildren(label, taskActions.content.cloneNode(true));
+function setTaskPriority(task, priority) {
+  task.dataset.priority = priority;
+  task.querySelector(".priority").textContent = priorityLabels.get(priority);
+}
+
+// Sample cards and boards saved before v0.6.0 have no priority.
+function prepareTask(task, title = task.textContent, priority = defaultPriority) {
+  task.replaceChildren(taskCard.content.cloneNode(true));
   setTaskTitle(task, title);
+  setTaskPriority(task, priority);
 
   task.querySelector(".edit-task").addEventListener("click", () => openTaskForm(task));
   task.querySelector(".delete-task").addEventListener("click", () => {
     taskToDelete = task;
-    deleteTitle.textContent = label.textContent;
+    deleteTitle.textContent = task.querySelector("span").textContent;
     deleteDialog.showModal();
   });
 }
@@ -124,10 +138,10 @@ const savedBoard = loadBoard();
 if (savedBoard) {
   for (const [column, list] of Object.entries(taskLists)) {
     list.replaceChildren();
-    for (const { title, lang } of savedBoard[column]) {
+    for (const { title, lang, priority } of savedBoard[column]) {
       const task = document.createElement("li");
       task.lang = lang;
-      prepareTask(task, title);
+      prepareTask(task, title, priority);
       list.append(task);
     }
   }
@@ -218,6 +232,7 @@ form.addEventListener("submit", (event) => {
   }
 
   if (editingTask) {
+    setTaskPriority(editingTask, prioritySelect.value);
     if (title !== editingTask.querySelector("span").textContent) {
       setTaskTitle(editingTask, title);
       editingTask.lang = "pl";
@@ -229,7 +244,7 @@ form.addEventListener("submit", (event) => {
   } else {
     const task = document.createElement("li");
     task.lang = "pl";
-    prepareTask(task, title);
+    prepareTask(task, title, prioritySelect.value);
     taskLists.todo.prepend(task);
   }
   filterTasks();

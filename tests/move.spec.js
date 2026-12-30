@@ -26,6 +26,8 @@ test("move the last card, reload, then move it back using the keyboard", async (
   await column.press("ArrowUp");
   await expect(column).toHaveValue("in-progress-list");
   await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Priorytet", { exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await expect(active.locator("span")).toHaveText(title);
