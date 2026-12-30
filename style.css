@@ -44,7 +44,7 @@ header {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  padding-block: 2rem clamp(2.5rem, 4.5vw, 4.5rem);
+  padding-block: 2rem 1.5rem;
 }
 
 h1 {
@@ -55,7 +55,7 @@ h1 {
 
 header p {
   grid-column: 1 / -1;
-  margin: clamp(2rem, 11vw - 5.25rem, 3.5rem) 0 0;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 750;
   line-height: 1.15;
@@ -93,7 +93,7 @@ ul {
   list-style: none;
 }
 
-li {
+li:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -172,7 +172,7 @@ section h2::before {
   text-align: center;
 }
 
-/* Count the cards in each column, including after a task is moved. */
+/* Only visible cards increment the column counter. */
 section::after {
   content: counter(tasks) / "";
   position: absolute;
@@ -188,7 +188,7 @@ section::after {
   text-align: center;
 }
 
-/* Task dialogs */
+/* Shared controls */
 button,
 input,
 select {
@@ -250,6 +250,62 @@ select {
   border: 1px solid #9cacbf;
   background-color: white;
   color: inherit;
+}
+
+#task-search:not([hidden]) {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  width: min(100%, 23rem);
+  margin-top: 1rem;
+  padding-left: 0.875rem;
+  border: 1px solid #dfe7f1;
+  border-radius: 0.875rem;
+  background: white;
+  color: #465e7e;
+  box-shadow: 0 2px 6px #203c5c12;
+}
+
+#task-search:focus-within {
+  outline: 3px solid #1853c7;
+  outline-offset: 2px;
+}
+
+#search-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-inline: 0.625rem;
+  border: 0;
+  outline: none;
+  color: #172a47;
+}
+
+#search-title::placeholder {
+  color: #526b8b;
+}
+
+#search-title::-webkit-search-cancel-button {
+  display: none;
+}
+
+#search-status {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+#clear-search:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+#clear-search:hover {
+  background: #e8f0ff;
 }
 
 #column-field {
@@ -349,7 +405,7 @@ input[aria-invalid="true"] {
     margin-top: 1.125rem;
   }
 
-  header {
-    padding-bottom: 5.5rem;
+  #task-search:not([hidden]) {
+    width: 100%;
   }
 }
