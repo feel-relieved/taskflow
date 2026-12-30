@@ -4,7 +4,11 @@ const dialog = document.querySelector("#task-dialog");
 const form = document.querySelector("#task-form");
 const titleInput = document.querySelector("#task-title");
 const titleError = document.querySelector("#title-error");
-const todoList = document.querySelector("#todo-list");
+const taskLists = {
+  todo: document.querySelector("#todo-list"),
+  "in-progress": document.querySelector("#in-progress-list"),
+  done: document.querySelector("#done-list")
+};
 const taskActions = document.querySelector("#task-actions");
 const deleteDialog = document.querySelector("#delete-dialog");
 const deleteTitle = document.querySelector("#delete-title");
@@ -13,8 +17,72 @@ const confirmDelete = document.querySelector("#confirm-delete");
 const dialogTitle = document.querySelector("#dialog-title");
 const submitButton = form.querySelector('button[type="submit"]');
 const hint = form.querySelector(".hint");
+const storageKey = "taskflow.board.v1";
+const storageWarning = document.querySelector("#storage-warning");
+const replaceSave = document.querySelector("#replace-save");
+const defaultHint = hint.textContent;
+let canSave = true;
 let editingTask = null;
 let taskToDelete = null;
+
+function showStorageWarning(message) {
+  storageWarning.querySelector("span").textContent = message;
+  storageWarning.hidden = false;
+  hint.textContent = "Zapis jest niedostępny. Po odświeżeniu możesz stracić zmiany.";
+}
+
+function isValidTask(task) {
+  return task && typeof task.title === "string" && task.title.trim() !== "" &&
+    (task.lang === "pl" || task.lang === "en");
+}
+
+function loadBoard() {
+  let saved;
+  try {
+    saved = localStorage.getItem(storageKey);
+  } catch {
+    canSave = false;
+    showStorageWarning("Brak dostępu do pamięci przeglądarki. Zmiany nie będą zapisywane.");
+    return null;
+  }
+  if (saved === null) return null;
+
+  try {
+    const board = JSON.parse(saved);
+    // Validate every column before replacing any sample cards. Empty lists are valid.
+    const valid = Object.keys(taskLists).every((column) =>
+      Array.isArray(board?.[column]) && board[column].every(isValidTask)
+    );
+    if (valid) return board;
+  } catch {
+    // Invalid JSON and an unexpected board structure use the same recovery path.
+  }
+
+  canSave = false;
+  showStorageWarning("Nie można odczytać tablicy. Wczytano przykłady i wstrzymano zapis zmian.");
+  replaceSave.hidden = false;
+  return null;
+}
+
+function saveBoard() {
+  if (!canSave) return;
+
+  const board = {};
+  for (const [column, list] of Object.entries(taskLists)) {
+    board[column] = Array.from(list.children, (task) => ({
+      title: task.querySelector("span").textContent,
+      lang: task.lang || document.documentElement.lang
+    }));
+  }
+
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(board));
+    storageWarning.hidden = true;
+    hint.textContent = defaultHint;
+  } catch {
+    showStorageWarning("Nie udało się zapisać zmian. Po odświeżeniu możesz je stracić.");
+  }
+}
 
 function openTaskForm(task = null) {
   editingTask = task;
@@ -45,7 +113,27 @@ function prepareTask(task, title = task.textContent) {
   });
 }
 
-document.querySelectorAll("main li").forEach((task) => prepareTask(task));
+const savedBoard = loadBoard();
+if (savedBoard) {
+  for (const [column, list] of Object.entries(taskLists)) {
+    list.replaceChildren();
+    for (const { title, lang } of savedBoard[column]) {
+      const task = document.createElement("li");
+      task.lang = lang;
+      prepareTask(task, title);
+      list.append(task);
+    }
+  }
+} else {
+  document.querySelectorAll("main li").forEach((task) => prepareTask(task));
+}
+
+replaceSave.addEventListener("click", () => {
+  canSave = true;
+  saveBoard();
+  if (storageWarning.hidden) openButton.focus();
+  else canSave = false;
+});
 
 cancelDelete.addEventListener("click", () => deleteDialog.close());
 deleteDialog.addEventListener("close", () => {
@@ -56,6 +144,7 @@ confirmDelete.addEventListener("click", () => {
   const neighbor = taskToDelete.nextElementSibling || taskToDelete.previousElementSibling;
   const focusTarget = neighbor ? neighbor.querySelector(".delete-task") : openButton;
   taskToDelete.remove();
+  saveBoard();
   deleteDialog.close();
   focusTarget.focus();
 });
@@ -95,7 +184,8 @@ form.addEventListener("submit", (event) => {
     const task = document.createElement("li");
     task.lang = "pl";
     prepareTask(task, title);
-    todoList.prepend(task);
+    taskLists.todo.prepend(task);
   }
+  saveBoard();
   dialog.close();
 });

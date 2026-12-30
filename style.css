@@ -20,9 +20,24 @@ body::before {
 }
 
 header,
+#storage-warning,
 main {
   width: min(91%, 72rem);
   margin-inline: auto;
+}
+
+#storage-warning {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #e8c479;
+  border-radius: 0.875rem;
+  background: #fff7df;
+  color: #663d07;
+}
+
+#replace-save:not([hidden]) {
+  display: block;
+  margin-top: 0.75rem;
 }
 
 header {

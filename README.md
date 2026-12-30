@@ -7,9 +7,7 @@ TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Five sam
 ## Run locally
 
 1. Clone the repository or download and extract **Code → Download ZIP** from the branch you want to try. For a specific published version, see [Releases](https://github.com/feel-relieved/taskflow/releases).
-2. Open `index.html` in a browser. Keep `script.js`, `style.css` and `landscape.svg` in the same folder as the HTML file.
-
-If your browser restricts local files, run this command from the folder containing `index.html` with Python 3 installed.
+2. From the folder containing `index.html`, start a local server with Python 3. Serving the page over HTTP gives browser storage a consistent address.
 
 ```sh
 python3 -m http.server 5500 --bind 127.0.0.1
@@ -21,11 +19,25 @@ Open [the local board](http://127.0.0.1:5500/) and press `Ctrl+C` in the termina
 
 1. Select **Dodaj zadanie** (Add task), type “Buy milk” and press Enter. The new card appears at the top of **Do zrobienia** and the count increases by one.
 2. Select the pencil on that card, change the title to “Buy bread” and select **Zapisz zmiany** (Save changes). The card stays in place.
-3. Select the trash button on the same card. Check that the dialog shows “Buy bread”, then select **Usuń zadanie** (Delete task). The count returns to two.
+3. Reload the page. Select the trash button on the same card. Check that the dialog shows “Buy bread”, then select **Usuń zadanie** (Delete task). The count returns to its starting value.
 
 Press Escape or select **Anuluj** (Cancel) in any dialog to leave the board unchanged.
 
-**Reloading restores the five sample cards.** Added tasks, edits and deletions last only until you reload the page.
+**The board saves locally.** On your first visit you see five sample cards. TaskFlow saves changes in `localStorage` for the current browser profile and origin (protocol, host and port). An empty board stays empty. Clearing site data removes the saved board. Changes do not sync across devices.
+
+If storage is blocked or full, a warning appears and you can keep working on the page. If a save is unreadable, TaskFlow shows the sample board and pauses saving. Only choose **Zastąp uszkodzony zapis obecną tablicą** if you want to overwrite that save with the current board.
+
+## Run the browser tests
+
+The tests use Node.js 20 or later, npm and Python 3. Run these commands from the repository root.
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Playwright starts a temporary server on port 5517 with an isolated browser context for each test. To use an existing Chromium installation, set `CHROMIUM_PATH` to its executable and skip the browser installation step.
 
 ## Workflow
 
