@@ -51,12 +51,27 @@ See the [changelog](CHANGELOG.md) for a summary of each version.
 
 ## Deploy to GitHub Pages
 
-In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions** once. The [Pages workflow](.github/workflows/pages.yml) runs when you publish a stable GitHub Release with a tag like `v0.6.0`. Pushing a branch or tag, saving a draft and publishing a prerelease leave the site unchanged.
+### Configure the repository once
+
+In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. Then open **Settings → Environments → github-pages → Deployment branches and tags**. Choose **Selected branches and tags** and check that both rules exist. Use **Add deployment branch or tag rule** for any missing rule.
+
+| Rule type | Pattern | When GitHub checks the rule |
+| --- | --- | --- |
+| Branch | `main` | You run the workflow manually from `main`, even when you select an older release. |
+| Tag | `v*.*.*` | You publish a release and the workflow runs from its tag. |
+
+The tag pattern also matches names like `v0.6.0-rc.1`. The [Pages workflow](.github/workflows/pages.yml) checks that the release is published with the prerelease option off and has a numeric tag like `v0.6.0`. Pushing a branch or tag, saving a draft and publishing a prerelease leave the site unchanged.
+
+### Deploy an existing release
 
 The `v0.5.0` tag predates this workflow. For the first deployment, publish that release and wait for the workflow to reach `main`.
 
 1. Open **Actions → Deploy to GitHub Pages → Run workflow**.
 2. Select `main` for the workflow and enter `v0.5.0` as the release tag.
-3. Select **Run workflow** and follow the run. After deployment, open the URL in the **deploy** job.
+3. Select **Run workflow** and open the new run.
 
-Both paths run the browser tests on the selected release. Only after they pass does the workflow publish `index.html`, `style.css`, `script.js` and `landscape.svg`. The hosted board has its own browser storage, separate from the local board.
+### Verify the deployment
+
+For either trigger, open **Actions → Deploy to GitHub Pages** and select the run for your version. If **build** is queued, GitHub is waiting to start the job. Once the browser tests pass, **build** packages `index.html`, `style.css`, `script.js` and `landscape.svg` for **deploy**.
+
+After **deploy** succeeds, open its site URL. Add a task, move it to **Gotowe** and reload the page to check that it stays there. The hosted board has its own browser storage, separate from the local board.
