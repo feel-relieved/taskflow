@@ -14,6 +14,8 @@ const columnSelect = document.querySelector("#task-column");
 const positionSelect = document.querySelector("#task-position");
 const positionHint = document.querySelector("#position-hint");
 const prioritySelect = document.querySelector("#task-priority");
+const dueDateInput = document.querySelector("#task-due-date");
+const clearDueDateButton = document.querySelector("#clear-due-date");
 const defaultPriority = prioritySelect.value;
 const priorityLabels = new Map(
   Array.from(prioritySelect.options, (option) => [option.value, option.textContent])
@@ -45,10 +47,19 @@ function showStorageWarning(message) {
   hint.textContent = "Zapis jest niedostępny. Po odświeżeniu możesz stracić zmiany.";
 }
 
+function isValidDueDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  // Reject impossible dates that JavaScript would roll into the next month.
+  return Number.isFinite(date.getTime()) && date.getUTCFullYear() > 0 &&
+    date.toISOString().slice(0, 10) === value;
+}
+
 function isValidTask(task) {
   return task && typeof task.title === "string" && task.title.trim() !== "" &&
     (task.lang === "pl" || task.lang === "en") &&
-    (task.priority === undefined || priorityLabels.has(task.priority));
+    (task.priority === undefined || priorityLabels.has(task.priority)) &&
+    (task.dueDate === undefined || isValidDueDate(task.dueDate));
 }
 
 function loadBoard() {
@@ -87,7 +98,8 @@ function saveBoard() {
     board[column] = Array.from(list.children, (task) => ({
       title: task.querySelector("span").textContent,
       lang: task.lang || document.documentElement.lang,
-      priority: task.dataset.priority
+      priority: task.dataset.priority,
+      dueDate: task.querySelector("time").dateTime || undefined
     }));
   }
 
@@ -117,6 +129,17 @@ function updatePositions() {
 
 columnSelect.addEventListener("change", updatePositions);
 
+function updateClearDueDate() {
+  clearDueDateButton.hidden = !dueDateInput.value && !dueDateInput.validity.badInput;
+}
+
+dueDateInput.addEventListener("input", updateClearDueDate);
+clearDueDateButton.addEventListener("click", () => {
+  dueDateInput.value = "";
+  updateClearDueDate();
+  dueDateInput.focus();
+});
+
 function openTaskForm(task = null) {
   editingTask = task;
   dialogTitle.textContent = task ? "Edytuj zadanie" : "Nowe zadanie";
@@ -126,6 +149,8 @@ function openTaskForm(task = null) {
   columnSelect.value = task ? task.parentElement.id : taskLists.todo.id;
   if (task) updatePositions();
   prioritySelect.value = task ? task.dataset.priority : defaultPriority;
+  dueDateInput.value = task ? task.querySelector("time").dateTime : "";
+  updateClearDueDate();
   titleInput.value = task ? task.querySelector("span").textContent : "";
   dialog.showModal();
   if (task) titleInput.select();
@@ -142,11 +167,26 @@ function setTaskPriority(task, priority) {
   task.querySelector(".priority").textContent = priorityLabels.get(priority);
 }
 
-// Sample cards and boards saved before v0.6.0 have no priority.
-function prepareTask(task, title = task.textContent, priority = defaultPriority) {
+function setTaskDueDate(task, dueDate) {
+  const time = task.querySelector("time");
+  task.querySelector(".due-date").hidden = !dueDate;
+  if (!dueDate) {
+    time.removeAttribute("datetime");
+    time.removeAttribute("aria-label");
+    time.textContent = "";
+    return;
+  }
+  // A deadline is a calendar day. Keep it independent of the local time zone.
+  time.dateTime = dueDate;
+  time.textContent = dueDate.split("-").reverse().join(".");
+  time.setAttribute("aria-label", `Termin ${time.textContent}`);
+}
+
+function prepareTask(task, title = task.textContent, priority = defaultPriority, dueDate) {
   task.replaceChildren(taskCard.content.cloneNode(true));
   setTaskTitle(task, title);
   setTaskPriority(task, priority);
+  setTaskDueDate(task, dueDate);
 
   task.draggable = true;
   task.addEventListener("pointerdown", (event) => {
@@ -223,10 +263,10 @@ const savedBoard = loadBoard();
 if (savedBoard) {
   for (const [column, list] of Object.entries(taskLists)) {
     list.replaceChildren();
-    for (const { title, lang, priority } of savedBoard[column]) {
+    for (const { title, lang, priority, dueDate } of savedBoard[column]) {
       const task = document.createElement("li");
       task.lang = lang;
-      prepareTask(task, title, priority);
+      prepareTask(task, title, priority, dueDate);
       list.append(task);
     }
   }
@@ -334,7 +374,10 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
+  if (!dueDateInput.reportValidity()) return;
+
   if (editingTask) {
+    setTaskDueDate(editingTask, dueDateInput.value);
     setTaskPriority(editingTask, prioritySelect.value);
     if (title !== editingTask.querySelector("span").textContent) {
       setTaskTitle(editingTask, title);
@@ -350,7 +393,7 @@ form.addEventListener("submit", (event) => {
   } else {
     const task = document.createElement("li");
     task.lang = "pl";
-    prepareTask(task, title, prioritySelect.value);
+    prepareTask(task, title, prioritySelect.value, dueDateInput.value);
     taskLists.todo.prepend(task);
   }
   filterTasks();

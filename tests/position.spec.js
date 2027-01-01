@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { saveFromPosition } = require("./keyboard");
 
 test("reorder with the keyboard, return focus and keep the position on a rename", async ({ page }) => {
   await page.goto("/");
@@ -13,11 +14,7 @@ test("reorder with the keyboard, return focus and keep the position on a rename"
   await expect(position).toHaveValue("1");
   await position.press("ArrowDown");
   await expect(position).toHaveValue("2");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Zapisz zmiany" })).toBeFocused();
-  await page.keyboard.press("Enter");
+  await saveFromPosition(page);
   await expect(edit).toBeFocused();
   await expect(titles).toHaveText([second, first]);
 

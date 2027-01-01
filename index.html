@@ -70,7 +70,17 @@
 
     <template id="task-card">
       <span></span>
-      <small class="priority" lang="pl" title="Priorytet"></small>
+      <div class="task-details" lang="pl">
+        <small class="priority" title="Priorytet"></small>
+        <div class="due-date" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M7 3v4m10-4v4M3 10h18"/>
+          </svg>
+          <time></time>
+        </div>
+      </div>
       <button type="button" class="task-action edit-task" lang="pl" title="Edytuj" aria-haspopup="dialog">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -123,6 +133,13 @@
             <option value="medium" selected>Średni</option>
             <option value="high">Wysoki</option>
           </select>
+        </div>
+        <div id="due-date-field">
+          <label for="task-due-date">Termin (opcjonalnie)</label>
+          <div>
+            <input id="task-due-date" type="date" max="9999-12-31">
+            <button type="button" id="clear-due-date" aria-label="Wyczyść termin" hidden>Wyczyść</button>
+          </div>
         </div>
         <p class="hint">Zadanie trafi do kolumny „Do zrobienia”. Tablica zapisuje się tylko w tej przeglądarce na tym urządzeniu.</p>
         <div class="actions">

@@ -98,7 +98,7 @@ li:not([hidden]) {
   grid-template-columns: minmax(0, 1fr) repeat(2, 2.75rem);
   grid-template-areas:
     "title    edit delete"
-    "priority edit delete";
+    "details  edit delete";
   align-items: center;
   gap: 0.375rem 0.25rem;
   counter-increment: tasks;
@@ -153,9 +153,24 @@ li > span {
   pointer-events: none;
 }
 
+.task-details {
+  grid-area: details;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.625rem;
+  align-items: center;
+}
+
+.due-date:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #35558e;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .priority {
-  grid-area: priority;
-  justify-self: start;
   padding: 0.125rem 0.5rem;
   border-radius: 0.5rem;
   background: #eaf0fb;
@@ -421,8 +436,31 @@ select {
   font-size: 0.875rem;
 }
 
-#priority-field {
+#priority-field,
+#due-date-field {
   margin-top: 1rem;
+}
+
+#due-date-field > div {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+#task-due-date {
+  margin: 0;
+  min-width: 0;
+  padding-inline: 0.625rem;
+}
+
+#clear-due-date {
+  padding-inline: 0.625rem;
+  background: #eef3fb;
+  color: #1847b3;
+}
+
+#clear-due-date:hover {
+  background: #e0e9f8;
 }
 
 input[aria-invalid="true"] {
@@ -486,7 +524,7 @@ input[aria-invalid="true"] {
   li:not([hidden]) {
     grid-template-areas:
       "title    title title"
-      "priority edit  delete";
+      "details  edit  delete";
     padding-left: 0.875rem;
   }
 }
