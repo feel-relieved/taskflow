@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0
+
+### Added
+
+- Drag cards within a column or between columns. A blue line marks the drop position. Press Escape or release outside the columns to cancel. [PR #46](https://github.com/feel-relieved/taskflow/pull/46)
+- Choose **Pozycja** (Position) in the edit dialog to place a card using a keyboard or touchscreen. Positions include tasks hidden by filters. [PR #47](https://github.com/feel-relieved/taskflow/pull/47)
+- Eight new [browser tests](README.md#run-the-browser-tests) cover dragging, cancellation, keyboard and touch controls, filtered boards and saved order.
+
+With browser storage available, reloading restores the [card order](README.md#move-and-reorder-cards) and clears the filters. Boards saved in v0.6.0 keep their existing order.
+
 ## 0.6.0
 
 ### Added
