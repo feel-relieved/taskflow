@@ -66,10 +66,10 @@ Open **Checks** on a pull request or select a run in [Actions](https://github.co
 
 ## Workflow
 
-1. Open a GitHub issue with clear acceptance criteria.
+1. [Open an issue](https://github.com/feel-relieved/taskflow/issues/new/choose). Choose **Bug report** for a reproducible problem or **Feature request** for a new capability. Use a blank issue for maintenance. Describe how to check that the work is complete.
 2. Create a branch from `main` and include the issue number in its name.
 3. Test the change and commit it using Conventional Commits.
-4. Push the branch and open a pull request that links to the issue.
+4. Push the branch and open a pull request. Fill in the [PR template](.github/pull_request_template.md) with the reason for the change, review steps and test results. Replace the example number in `Closes #123` to close the issue when the PR merges into `main`. Use `Refs #123` to link work that leaves the issue open.
 5. Review the changes before merging into `main`.
 
 See the [changelog](CHANGELOG.md) for a summary of each version.
