@@ -128,11 +128,74 @@ function prepareTask(task, title = task.textContent, priority = defaultPriority)
   setTaskTitle(task, title);
   setTaskPriority(task, priority);
 
+  task.draggable = true;
+  task.addEventListener("pointerdown", (event) => {
+    task.draggable = !event.target.closest("button");
+  });
   task.querySelector(".edit-task").addEventListener("click", () => openTaskForm(task));
   task.querySelector(".delete-task").addEventListener("click", () => {
     taskToDelete = task;
     deleteTitle.textContent = task.querySelector("span").textContent;
     deleteDialog.showModal();
+  });
+}
+
+const boardElement = document.querySelector("main");
+let draggedTask = null;
+
+function finishDrag() {
+  draggedTask?.classList.remove("dragging");
+  draggedTask = null;
+  document.querySelector(".drop-target")?.classList.remove("drop-target");
+}
+
+// Use the card itself, not its title. Two cards can have identical text.
+boardElement.addEventListener("dragstart", (event) => {
+  if (!event.target.matches("li")) return;
+  draggedTask = event.target;
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("application/x-taskflow-card", "move");
+  draggedTask.classList.add("dragging");
+});
+boardElement.addEventListener("dragend", finishDrag);
+
+function dropPosition(list, y) {
+  // Hidden cards stay in the saved list but cannot be drop targets.
+  const cards = list.querySelectorAll("li:not([hidden], .dragging)");
+  const halfGap = parseFloat(getComputedStyle(list).rowGap) / 2;
+  let line = list.getBoundingClientRect().top;
+  for (const card of cards) {
+    const rect = card.getBoundingClientRect();
+    if (y < rect.top + rect.height / 2) return { before: card, line: rect.top - halfGap };
+    line = rect.bottom + halfGap;
+  }
+  return { before: null, line };
+}
+
+for (const list of Object.values(taskLists)) {
+  const column = list.closest("section");
+  column.addEventListener("dragover", (event) => {
+    if (!draggedTask) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    const { line } = dropPosition(list, event.clientY);
+    column.style.setProperty("--drop-top", `${line - column.getBoundingClientRect().top}px`);
+    column.classList.add("drop-target");
+  });
+  column.addEventListener("dragleave", (event) => {
+    if (!column.contains(event.relatedTarget)) column.classList.remove("drop-target");
+  });
+  column.addEventListener("drop", (event) => {
+    if (!draggedTask) return;
+    event.preventDefault();
+    const { before } = dropPosition(list, event.clientY);
+    // Dropping back into the same visible slot must not move hidden neighbors.
+    const nextVisible = list.querySelector(".dragging ~ li:not([hidden])");
+    if (draggedTask.parentElement !== list || before !== nextVisible) {
+      list.insertBefore(draggedTask, before);
+      saveBoard();
+    }
+    finishDrag();
   });
 }
 
