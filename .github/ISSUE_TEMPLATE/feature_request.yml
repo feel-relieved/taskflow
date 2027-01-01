@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest a change that would help you manage tasks.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe who needs this change and what gets in the way today.
+      placeholder: When I plan my week, I have to open a separate calendar to see which tasks are due.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: How should TaskFlow work?
+      placeholder: Let me set an optional due date and see it on the card.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: List the results someone could check on the board. Use one checkbox per result.
+      placeholder: |
+        - [ ] I can save a task without a due date.
+        - [ ] A date I choose stays on the card after I reload the page.
+    validations:
+      required: true

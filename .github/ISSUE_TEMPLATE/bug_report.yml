@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a problem you can reproduce on the TaskFlow board.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a short title that describes what went wrong. This issue is public.
+        Replace private task names with examples and crop sensitive details out of screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: TaskFlow version or location
+      description: If you used the live board, enter GitHub Pages. For a local copy, include the tag or commit if known.
+      placeholder: GitHub Pages
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      description: Include the browser version if known.
+      placeholder: Chrome on Windows 11, using a mouse
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Mention active filters and whether the board already had saved cards.
+      placeholder: |
+        1. Start with the sample board.
+        2. Move a card from W trakcie to Gotowe.
+        3. Reload the page.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include any warning shown on the board. You can attach a screenshot here.
+    validations:
+      required: true
