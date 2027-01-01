@@ -11,6 +11,8 @@ const titleInput = document.querySelector("#task-title");
 const titleError = document.querySelector("#title-error");
 const columnField = document.querySelector("#column-field");
 const columnSelect = document.querySelector("#task-column");
+const positionSelect = document.querySelector("#task-position");
+const positionHint = document.querySelector("#position-hint");
 const prioritySelect = document.querySelector("#task-priority");
 const defaultPriority = prioritySelect.value;
 const priorityLabels = new Map(
@@ -98,6 +100,23 @@ function saveBoard() {
   }
 }
 
+function updatePositions() {
+  const list = document.getElementById(columnSelect.value);
+  const cards = Array.from(list.children);
+  const current = cards.indexOf(editingTask);
+  const count = current < 0 ? cards.length + 1 : cards.length;
+  positionSelect.replaceChildren();
+  for (let i = 1; i <= count; i++) {
+    positionSelect.add(new Option(`${i} z ${count}`, i));
+  }
+  positionSelect.selectedIndex = current < 0 ? 0 : current;
+  positionHint.hidden = !cards.some(card => card.hidden);
+  if (positionHint.hidden) positionSelect.removeAttribute("aria-describedby");
+  else positionSelect.setAttribute("aria-describedby", positionHint.id);
+}
+
+columnSelect.addEventListener("change", updatePositions);
+
 function openTaskForm(task = null) {
   editingTask = task;
   dialogTitle.textContent = task ? "Edytuj zadanie" : "Nowe zadanie";
@@ -105,6 +124,7 @@ function openTaskForm(task = null) {
   hint.hidden = Boolean(task);
   columnField.hidden = !task;
   columnSelect.value = task ? task.parentElement.id : taskLists.todo.id;
+  if (task) updatePositions();
   prioritySelect.value = task ? task.dataset.priority : defaultPriority;
   titleInput.value = task ? task.querySelector("span").textContent : "";
   dialog.showModal();
@@ -321,8 +341,11 @@ form.addEventListener("submit", (event) => {
       editingTask.lang = "pl";
     }
     const destination = document.getElementById(columnSelect.value);
-    if (destination !== editingTask.parentElement) {
-      destination.prepend(editingTask);
+    // Positions refer to the final order, including cards hidden by filters.
+    const others = Array.from(destination.children).filter(card => card !== editingTask);
+    const before = others[positionSelect.selectedIndex] ?? null;
+    if (destination !== editingTask.parentElement || before !== editingTask.nextElementSibling) {
+      destination.insertBefore(editingTask, before);
     }
   } else {
     const task = document.createElement("li");

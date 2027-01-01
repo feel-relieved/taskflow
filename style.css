@@ -407,7 +407,20 @@ select {
   background: #e8f0ff;
 }
 
-#column-field,
+#column-field:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+#position-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #475e7c;
+  font-size: 0.875rem;
+}
+
 #priority-field {
   margin-top: 1rem;
 }
@@ -479,6 +492,10 @@ input[aria-invalid="true"] {
 }
 
 @media (max-width: 25rem) {
+  #column-field:not([hidden]) {
+    grid-template-columns: 1fr;
+  }
+
   button {
     font-size: 0.875rem;
     padding-inline: 0.75rem;

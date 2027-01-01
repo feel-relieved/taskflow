@@ -26,6 +26,10 @@ test("move the last card, reload, then move it back using the keyboard", async (
   await column.press("ArrowUp");
   await expect(column).toHaveValue("in-progress-list");
   await page.keyboard.press("Tab");
+  const position = page.getByLabel("Pozycja");
+  await expect(position).toBeFocused();
+  await expect(position.locator("option")).toHaveText(["1 z 1"]);
+  await page.keyboard.press("Tab");
   await expect(page.getByLabel("Priorytet", { exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
@@ -41,6 +45,7 @@ test("only the chosen duplicate moves and its new title survives reload", async 
   for (let i = 0; i < 2; i++) {
     await page.locator("#open-task").click();
     await expect(column).toBeHidden();
+    await expect(page.locator("#task-position")).toBeHidden();
     await input.fill("Zakupy");
     await input.press("Enter");
   }

@@ -102,12 +102,19 @@
                required autofocus aria-describedby="title-error">
         <p id="title-error" role="alert"></p>
         <div id="column-field" hidden>
-          <label for="task-column">Kolumna</label>
-          <select id="task-column">
-            <option value="todo-list">Do zrobienia</option>
-            <option value="in-progress-list">W trakcie</option>
-            <option value="done-list">Gotowe</option>
-          </select>
+          <div>
+            <label for="task-column">Kolumna</label>
+            <select id="task-column">
+              <option value="todo-list">Do zrobienia</option>
+              <option value="in-progress-list">W trakcie</option>
+              <option value="done-list">Gotowe</option>
+            </select>
+          </div>
+          <div>
+            <label for="task-position">Pozycja</label>
+            <select id="task-position"></select>
+          </div>
+          <p id="position-hint" hidden>Numeracja obejmuje też zadania ukryte przez filtry.</p>
         </div>
         <div id="priority-field">
           <label for="task-priority">Priorytet</label>
