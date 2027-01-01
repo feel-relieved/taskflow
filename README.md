@@ -2,9 +2,9 @@
 
 [Open the live TaskFlow board](https://feel-relieved.github.io/taskflow/)
 
-TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Drag cards or choose their position in the edit dialog as tasks move from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done). Search by title and filter by priority across all three columns.
+TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Drag cards or choose their position in the edit dialog as tasks move from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done). Set optional due dates, search by title and filter by priority across all three columns.
 
-![TaskFlow with six cards. In W trakcie, the high-priority card “Review board layout” sits below “Build the board in HTML”.](docs/board.png)
+![Six cards on the board. In W trakcie, “Review board layout” is second, with high priority and a due date of 29.02.2028.](docs/board.png)
 
 ## Run locally
 
@@ -21,26 +21,34 @@ Open [the local board](http://127.0.0.1:5500/) and press `Ctrl+C` in the termina
 
 Start with the five sample cards in a fresh browser profile. The screenshot above shows the board after step 4.
 
-1. Select **Dodaj zadanie** (Add task), enter “Review board layout”, set **Priorytet** to **Wysoki** (High) and select **Dodaj zadanie** in the dialog. The card appears at the top of **Do zrobienia**.
+1. Select **Dodaj zadanie** (Add task), enter “Review board layout” and set **Priorytet** to **Wysoki** (High). Under **Termin (opcjonalnie)** (Optional due date), choose 29 February 2028. Select **Dodaj zadanie** in the dialog. The card appears at the top of **Do zrobienia**.
 2. Type `board` in **Szukaj zadań** (Search tasks). Three titles match. Change **Wszystkie priorytety** (All priorities) to **Wysoki**. Only the new card meets both conditions. **1 z 6** means one of six cards is visible.
 3. Select the pencil on “Review board layout”. Choose **W trakcie** under **Kolumna** (Column), then **2 z 2** under **Pozycja** (Position). Select **Zapisz zmiany** (Save changes). The other card in that column is still hidden by the priority filter.
-4. Reload the page. Both filters reset. “Review board layout” now appears below “Build the board in HTML” and still has high priority.
+4. Reload the page. Both filters reset. “Review board layout” now appears below “Build the board in HTML” with **Wysoki** and a calendar icon beside **29.02.2028**.
 5. Drag “Review board layout” above “Build the board in HTML” and release when the blue line appears above it. You can also use the pencil, choose **1 z 2** and save. Reload to check that the new order persists.
 6. To restore the sample board, select the trash button on “Review board layout”, check the title and select **Usuń zadanie** (Delete task).
 
 **Clearing filters.** Press Escape in the search box to clear only the text. When a priority is selected, **Wyczyść filtry** (Clear filters) resets both controls. Column counts reflect visible cards. **Brak wyników** means no cards match.
 
+## Set or clear a due date
+
+When adding a task, leave **Termin (opcjonalnie)** blank or choose a day. The date picker follows your browser settings. Cards always show dates as `DD.MM.YYYY`.
+
+To change a date, select the pencil, choose a new day and select **Zapisz zmiany**. To remove it, select **Wyczyść** (Clear) next to the date and save. Select **Anuluj** (Cancel) to keep the previous date.
+
 ## Move and reorder cards
 
 **With a mouse.** Drag the card body or the dotted grip within a column or into another column, including an empty one. The highlighted column and blue line show where the card will land. Press Escape or release outside the columns to cancel.
 
-**With a keyboard or touchscreen.** Tap the pencil or focus it and press Enter. From the title, press Tab to reach **Kolumna** and again to reach **Pozycja**. Choose a position with the arrow keys or touch controls, then select **Zapisz zmiany**. A new destination defaults to the first position. Editing only the title or priority keeps the current position. Press Escape or select **Anuluj** (Cancel) to discard changes.
+**With a keyboard or touchscreen.** Tap the pencil or focus it and press Enter. From the title, press Tab to reach **Kolumna** and again to reach **Pozycja**. Choose a position with the arrow keys or touch controls, then select **Zapisz zmiany**. A new destination defaults to the first position. Editing only the title, priority or due date keeps the current position. Press Escape or select **Anuluj** to discard changes.
 
 **With filters active.** The position menu counts every card in the destination, including hidden cards. Drop a card above a visible task to place it immediately before that task. Dropping below the last visible card or into a column with no visible cards puts the task at the end of the full list. Dropping back into the same visible spot leaves the order unchanged.
 
 ## What the browser saves
 
-Each card keeps its title, column, position and priority. The available priorities are **Niski** (Low), **Średni** (Medium) and **Wysoki** (High). New tasks default to **Średni**. Cards saved before v0.6.0 also start at **Średni**. Opening an older board leaves the original save untouched until you change the board.
+Each card keeps its title, column, position, priority and optional due date. TaskFlow saves the calendar day without a time, so moving a card or reloading it in another time zone keeps the same date. Cards saved before v0.8.0 have no due date until you set one.
+
+The available priorities are **Niski** (Low), **Średni** (Medium) and **Wysoki** (High). New tasks default to **Średni**. Cards saved before v0.6.0 also start at **Średni**. Opening an older board leaves the original save untouched until you change the board.
 
 TaskFlow stores the full board, including hidden cards, in `localStorage` for the current browser profile and origin (protocol, host and port). An empty board stays empty. Clearing site data removes the saved board. Changes do not sync across devices.
 
