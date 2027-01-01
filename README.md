@@ -51,6 +51,12 @@ npm test
 
 Playwright starts a temporary server on port 5517 with an isolated browser context for each test. To use an existing Chromium installation, set `CHROMIUM_PATH` to its executable and skip the browser installation step.
 
+## Check test results on GitHub
+
+The [Browser tests workflow](.github/workflows/browser-tests.yml) runs on every branch push and on pull requests targeting `main`. The push run tests the branch itself. The pull request run tests the proposed merge with `main`.
+
+Open **Checks** on a pull request or select a run in [Actions](https://github.com/feel-relieved/taskflow/actions/workflows/browser-tests.yml). Expand **Playwright (Chromium)** and **Run browser tests** to see the results. To reproduce a failure locally, check out the same code and run the [browser tests](#run-the-browser-tests).
+
 ## Workflow
 
 1. Open a GitHub issue with clear acceptance criteria.
