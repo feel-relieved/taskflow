@@ -115,6 +115,44 @@ li > span {
   grid-area: title;
 }
 
+@media (any-pointer: fine) {
+  li {
+    position: relative;
+    cursor: grab;
+  }
+
+  li::before {
+    content: "";
+    position: absolute;
+    left: 0.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 15px;
+    background: radial-gradient(circle, #879bb7 1.25px, transparent 1.5px) 0 0 / 5px 5px;
+  }
+}
+
+.dragging {
+  opacity: 0.45;
+}
+
+.drop-target {
+  outline: 2px solid #245cda;
+  background: #e8f0ff;
+}
+
+.drop-target::before {
+  content: "";
+  position: absolute;
+  inset: var(--drop-top) 1.125rem auto;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: #245cda;
+  pointer-events: none;
+}
+
 .priority {
   grid-area: priority;
   justify-self: start;
