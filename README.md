@@ -1,5 +1,7 @@
 # TaskFlow
 
+[Open the live TaskFlow board](https://feel-relieved.github.io/taskflow/)
+
 TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Move tasks from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done). Search by title and filter by priority across all three columns.
 
 ![TaskFlow with six cards, including the high-priority task “Review board layout” in W trakcie, and search and priority controls above the board](docs/board.png)
