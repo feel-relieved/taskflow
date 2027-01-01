@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0
+
+### Added
+
+- [Set, change or clear an optional due date](README.md#set-or-clear-a-due-date) when adding or editing a task. Cards show the selected day next to the priority in `DD.MM.YYYY` format. [PR #52](https://github.com/feel-relieved/taskflow/pull/52)
+- Three new [browser tests](README.md#run-the-browser-tests) cover editing and clearing dates, leap day, older boards and recovery from an invalid saved date.
+
+With browser storage available, dates stay with their cards after a move or reload. Cards from v0.7.0 start without a due date.
+
 ## 0.7.0
 
 ### Added
