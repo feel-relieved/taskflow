@@ -67,6 +67,16 @@ Open **Checks** on a pull request or select a run in [Actions](https://github.co
 
 See the [changelog](CHANGELOG.md) for a summary of each version.
 
+## Protect main
+
+The [Protect main ruleset](.github/rulesets/protect-main.json) is a configuration file for import. Committing it does not change repository settings.
+
+1. In **Settings → Rules → Rulesets**, check for an existing **Protect main** ruleset. If it is missing, download the JSON file and choose **New ruleset → Import a ruleset**.
+2. Verify that only `main` is targeted, the bypass list is empty and enforcement is **Active**. Save the ruleset.
+3. Open a pull request targeting `main`. Check that **Playwright (Chromium)** from GitHub Actions is marked **Required**. If `main` advances, update the branch and wait for the checks to pass again.
+
+The ruleset blocks direct pushes, force pushes and deletion of `main`. It requires a pull request and resolved review conversations. Required approvals are set to zero so a solo maintainer can merge their own work.
+
 ## Deploy to GitHub Pages
 
 ### Configure the repository once
