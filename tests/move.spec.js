@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { saveFromPosition } = require("./keyboard");
 
 test("move the last card, reload, then move it back using the keyboard", async ({ page }) => {
   await page.goto("/");
@@ -29,11 +30,7 @@ test("move the last card, reload, then move it back using the keyboard", async (
   const position = page.getByLabel("Pozycja");
   await expect(position).toBeFocused();
   await expect(position.locator("option")).toHaveText(["1 z 1"]);
-  await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Priorytet", { exact: true })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Enter");
+  await saveFromPosition(page);
   await expect(active.locator("span")).toHaveText(title);
   await expect(done).toHaveCount(2);
 });
