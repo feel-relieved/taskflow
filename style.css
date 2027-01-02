@@ -20,6 +20,7 @@ body::before {
 }
 
 header,
+#import-status,
 #storage-warning,
 main {
   width: min(91%, 72rem);
@@ -42,7 +43,7 @@ main {
 
 header {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto auto auto;
   column-gap: 0.75rem;
   align-items: center;
   padding-block: 2rem 1.5rem;
@@ -305,6 +306,7 @@ button:hover {
   background: #1847b3;
 }
 
+#import-board:not([hidden]),
 #export-board:not([hidden]) {
   display: inline-flex;
   align-items: center;
@@ -316,6 +318,7 @@ button:hover {
   box-shadow: 0 2px 6px #203c5c12;
 }
 
+#import-board:hover:not([hidden]),
 #export-board:hover:not([hidden]) {
   background: #e8f0ff;
 }
@@ -353,7 +356,7 @@ label {
   font-weight: 600;
 }
 
-input,
+input:not([hidden]),
 select {
   display: block;
   width: 100%;
@@ -520,15 +523,45 @@ input[aria-invalid="true"] {
   gap: 0.75rem;
 }
 
+#cancel-import,
 #cancel-delete,
 #cancel-task {
   background: #eef3fb;
   color: #233b5b;
 }
 
+#cancel-import:hover,
 #cancel-delete:hover,
 #cancel-task:hover {
   background: #e0e9f8;
+}
+
+#import-status:not(:empty) {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: #e0f5ef;
+  color: #10634e;
+}
+
+.backup-summary {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #f3f7fc;
+  overflow-wrap: anywhere;
+}
+
+#import-message {
+  color: #465e7e;
+  margin-top: 0.25rem;
+}
+
+#import-error {
+  color: #a32032;
+}
+
+#import-dialog .actions {
+  margin-top: 1.5rem;
 }
 
 #delete-title {
@@ -541,10 +574,12 @@ input[aria-invalid="true"] {
   background: #f3f7fc;
 }
 
+#confirm-import:not([hidden]),
 #confirm-delete {
   background: #b42332;
 }
 
+#confirm-import:hover:not([hidden]),
 #confirm-delete:hover {
   background: #901c28;
 }
@@ -573,7 +608,7 @@ li[data-due-status] {
   }
 }
 
-@media (max-width: 35rem) {
+@media (max-width: 48rem) {
   body::before {
     top: 2rem;
   }
@@ -584,9 +619,15 @@ li[data-due-status] {
     padding-top: 1rem;
   }
 
-  h1 {
-    grid-column: 1 / -1;
-    margin-bottom: 0.875rem;
+  #open-task {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  #import-board,
+  #export-board {
+    margin-top: 0.875rem;
   }
 
   header > button {
@@ -595,6 +636,10 @@ li[data-due-status] {
 }
 
 @media (max-width: 25rem) {
+  #import-dialog .actions {
+    flex-direction: column;
+  }
+
   #column-field:not([hidden]) {
     grid-template-columns: 1fr;
   }

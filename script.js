@@ -1,3 +1,13 @@
+const importButton = document.querySelector("#import-board");
+const importFile = document.querySelector("#import-file");
+const importDialog = document.querySelector("#import-dialog");
+const importName = document.querySelector("#import-name");
+const importMessage = document.querySelector("#import-message");
+const importWarning = document.querySelector("#import-warning");
+const importError = document.querySelector("#import-error");
+const importStatus = document.querySelector("#import-status");
+const cancelImport = document.querySelector("#cancel-import");
+const confirmImport = document.querySelector("#confirm-import");
 const exportButton = document.querySelector("#export-board");
 const openButton = document.querySelector("#open-task");
 const searchInput = document.querySelector("#search-title");
@@ -35,6 +45,8 @@ const confirmDelete = document.querySelector("#confirm-delete");
 const dialogTitle = document.querySelector("#dialog-title");
 const submitButton = form.querySelector('button[type="submit"]');
 const hint = form.querySelector(".hint");
+const backupFormat = "taskflow";
+const backupVersion = 1;
 const storageKey = "taskflow.board.v1";
 const storageWarning = document.querySelector("#storage-warning");
 const replaceSave = document.querySelector("#replace-save");
@@ -64,6 +76,18 @@ function isValidTask(task) {
     (task.dueDate === undefined || isValidDueDate(task.dueDate));
 }
 
+function isValidBoard(board, validateTask = isValidTask) {
+  return Object.keys(taskLists).every((column) =>
+    Array.isArray(board?.[column]) && board[column].every(validateTask)
+  );
+}
+
+// Older browser saves can omit priority. Version 1 exports always include it.
+function isBackupTask(task) {
+  return isValidTask(task) && priorityLabels.has(task.priority) &&
+    Object.keys(task).every(key => ["title", "lang", "priority", "dueDate"].includes(key));
+}
+
 function loadBoard() {
   let saved;
   try {
@@ -78,10 +102,7 @@ function loadBoard() {
   try {
     const board = JSON.parse(saved);
     // Validate every column before replacing any sample cards. Empty lists are valid.
-    const valid = Object.keys(taskLists).every((column) =>
-      Array.isArray(board?.[column]) && board[column].every(isValidTask)
-    );
-    if (valid) return board;
+    if (isValidBoard(board)) return board;
   } catch {
     // Invalid JSON and an unexpected board structure use the same recovery path.
   }
@@ -107,7 +128,7 @@ function readBoard() {
 }
 
 function exportBoard() {
-  const backup = { format: "taskflow", version: 1, board: readBoard() };
+  const backup = { format: backupFormat, version: backupVersion, board: readBoard() };
   const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(file);
   const link = document.createElement("a");
@@ -118,14 +139,21 @@ function exportBoard() {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-function saveBoard() {
-  if (!canSave) return;
-
+function writeBoard(board) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(readBoard()));
-    storageWarning.hidden = true;
-    hint.textContent = defaultHint;
+    localStorage.setItem(storageKey, JSON.stringify(board));
   } catch {
+    return false;
+  }
+  canSave = true;
+  storageWarning.hidden = true;
+  replaceSave.hidden = true;
+  hint.textContent = defaultHint;
+  return true;
+}
+
+function saveBoard() {
+  if (canSave && !writeBoard(readBoard())) {
     showStorageWarning("Nie udało się zapisać zmian. Po odświeżeniu możesz je stracić.");
   }
 }
@@ -322,17 +350,21 @@ for (const list of Object.values(taskLists)) {
   });
 }
 
-const savedBoard = loadBoard();
-if (savedBoard) {
+function renderBoard(board) {
   for (const [column, list] of Object.entries(taskLists)) {
     list.replaceChildren();
-    for (const { title, lang, priority, dueDate } of savedBoard[column]) {
+    for (const { title, lang, priority, dueDate } of board[column]) {
       const task = document.createElement("li");
       task.lang = lang;
       prepareTask(task, title, priority, dueDate);
       list.append(task);
     }
   }
+}
+
+const savedBoard = loadBoard();
+if (savedBoard) {
+  renderBoard(savedBoard);
 } else {
   document.querySelectorAll("main li").forEach((task) => prepareTask(task));
 }
@@ -389,10 +421,16 @@ for (const [value, label] of priorityLabels) {
 document.querySelector("#task-filters").hidden = false;
 priorityFilter.addEventListener("change", filterTasks);
 dueFilter.addEventListener("change", filterTasks);
-clearFiltersButton.addEventListener("click", () => {
+function resetFilters() {
   priorityFilter.value = "";
   dueFilter.value = "";
-  clearSearch();
+  searchInput.value = "";
+  filterTasks();
+}
+
+clearFiltersButton.addEventListener("click", () => {
+  resetFilters();
+  searchInput.focus();
 });
 searchInput.addEventListener("input", filterTasks);
 searchInput.addEventListener("keydown", (event) => {
@@ -405,6 +443,86 @@ replaceSave.addEventListener("click", () => {
   saveBoard();
   if (storageWarning.hidden) openButton.focus();
   else canSave = false;
+});
+
+let pendingBoard = null;
+let importStatusTimer;
+
+function rejectImport(message) {
+  pendingBoard = null;
+  importMessage.textContent = "";
+  importWarning.hidden = true;
+  confirmImport.hidden = true;
+  importError.textContent = message;
+  cancelImport.textContent = "Zamknij";
+  cancelImport.focus();
+}
+
+importButton.hidden = false;
+importButton.addEventListener("click", () => importFile.click());
+importFile.addEventListener("change", async () => {
+  const file = importFile.files[0];
+  if (!file) return;
+
+  pendingBoard = null;
+  importStatus.textContent = "";
+  importName.textContent = file.name;
+  importMessage.textContent = "Sprawdzanie pliku…";
+  importWarning.hidden = true;
+  importError.textContent = "";
+  confirmImport.hidden = true;
+  cancelImport.textContent = "Anuluj";
+  importDialog.showModal();
+
+  let backup;
+  try {
+    const bytes = await file.arrayBuffer();
+    backup = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    if (importDialog.open && importFile.files[0] === file) rejectImport("Nie można odczytać pliku. Wybierz poprawny plik JSON.");
+    return;
+  }
+  // The user may have cancelled while the file was being read.
+  if (importFile.files[0] !== file || !importDialog.open) return;
+  if (backup?.format !== backupFormat || backup.version !== backupVersion) {
+    rejectImport("Nieobsługiwany format lub wersja kopii. Wybierz plik wyeksportowany z TaskFlow.");
+    return;
+  }
+  const board = backup.board;
+  if (!isValidBoard(board, isBackupTask) || Object.keys(board).length !== Object.keys(taskLists).length) {
+    rejectImport("Kopia zawiera nieprawidłowe kolumny lub zadania. Wybierz inną kopię.");
+    return;
+  }
+
+  pendingBoard = board;
+  const count = Object.values(board).reduce((total, tasks) => total + tasks.length, 0);
+  importMessage.textContent = count ? `Liczba zadań w kopii: ${count}` : "Pusta kopia (0 zadań)";
+  importWarning.hidden = false;
+  confirmImport.hidden = false;
+});
+
+cancelImport.addEventListener("click", () => importDialog.close());
+importDialog.addEventListener("close", () => {
+  if (importDialog.open) return;
+  pendingBoard = null;
+  importFile.value = "";
+  importButton.focus();
+});
+
+confirmImport.addEventListener("click", () => {
+  if (!pendingBoard) return;
+  // Commit the entire backup in one write before replacing any visible cards.
+  if (!writeBoard(pendingBoard)) {
+    rejectImport("Nie udało się zapisać kopii. Tablica pozostała bez zmian. Sprawdź dostęp do pamięci przeglądarki i wolne miejsce.");
+    return;
+  }
+  renderBoard(pendingBoard);
+  resetFilters();
+  refreshDueStatuses();
+  importDialog.close();
+  importStatus.textContent = "Przywrócono tablicę z kopii.";
+  clearTimeout(importStatusTimer);
+  importStatusTimer = setTimeout(() => { importStatus.textContent = ""; }, 5000);
 });
 
 cancelDelete.addEventListener("click", () => deleteDialog.close());

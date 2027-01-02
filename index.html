@@ -10,6 +10,14 @@
   <body>
     <header lang="pl">
       <h1>TaskFlow</h1>
+      <button id="import-board" type="button" aria-haspopup="dialog" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+        </svg>
+        Importuj JSON
+      </button>
+      <input id="import-file" type="file" accept=".json,application/json" hidden>
       <button id="export-board" type="button" title="Pobierz całą tablicę, także zadania ukryte przez filtry" hidden>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -50,6 +58,7 @@
       </div>
     </header>
 
+    <div id="import-status" lang="pl" role="status"></div>
     <div id="storage-warning" lang="pl" role="status" hidden>
       <span></span>
       <button id="replace-save" type="button" hidden>Zastąp uszkodzony zapis obecną tablicą</button>
@@ -107,6 +116,24 @@
         </svg>
       </button>
     </template>
+
+    <dialog id="import-dialog" lang="pl" aria-labelledby="import-heading"
+            aria-describedby="import-details">
+      <h2 id="import-heading">Import tablicy</h2>
+      <div id="import-details" role="status">
+        <div class="backup-summary">
+          <strong id="import-name"></strong>
+          <div id="import-message"></div>
+        </div>
+        <p id="import-warning" hidden>Import zastąpi całą tablicę zapisaną w tej przeglądarce,
+          także zadania ukryte przez filtry. Tej operacji nie można cofnąć.</p>
+      </div>
+      <p id="import-error" role="alert"></p>
+      <div class="actions">
+        <button id="cancel-import" type="button" autofocus>Anuluj</button>
+        <button id="confirm-import" type="button" hidden>Zastąp tablicę</button>
+      </div>
+    </dialog>
 
     <dialog id="delete-dialog" lang="pl" aria-labelledby="delete-heading" aria-describedby="delete-title">
       <h2 id="delete-heading">Usunąć zadanie?</h2>
