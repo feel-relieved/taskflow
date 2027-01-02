@@ -2,9 +2,9 @@
 
 [Open the live TaskFlow board](https://feel-relieved.github.io/taskflow/)
 
-TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Drag cards or choose their position in the edit dialog as tasks move from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done). Set optional due dates and combine title search with priority and due date filters across all three columns.
+TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Drag cards or choose their position in the edit dialog as tasks move from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done). Set optional due dates and combine title search with priority and due date filters across all three columns. [Back up the board as JSON](#back-up-and-restore-a-board) to move it to another browser or device.
 
-![TaskFlow shows six cards. “Check the board on mobile” is overdue in Do zrobienia. “Review board layout” is due today in W trakcie.](docs/board.png)
+![TaskFlow shows Importuj JSON and Eksportuj JSON above six cards. “Check the board on mobile” is overdue in Do zrobienia. “Review board layout” is due today in W trakcie.](docs/board.png)
 
 ## Run locally
 
@@ -28,6 +28,32 @@ Start with the five sample cards in a fresh browser profile. Use your own calend
 5. Drag “Review board layout” above “Build the board in HTML” and release when the blue line appears above it. You can also use the pencil, choose **1 z 2** and save. Reload to check that the new order persists.
 6. Choose **Po terminie** in the due date filter. Only “Check the board on mobile” appears. Edit it, select **Wyczyść** (Clear) next to the date and save. **Brak wyników** (No results) appears because the card no longer matches.
 7. Select **Wyczyść filtry** to see the card again. To restore the five sample cards, select the trash button on “Review board layout”, check the title and select **Usuń zadanie** (Delete task).
+
+## Back up and restore a board
+
+### Save a copy
+
+1. On the board you want to copy, select **Eksportuj JSON** (Export JSON). The browser downloads a file named `taskflow-YYYY-MM-DD.json` using the local date.
+2. Keep the file private. Anyone who can open it can read **every task**, including cards hidden by search or filters. The file preserves the columns, card order, titles, languages, priorities and optional due dates.
+3. To move the board, transfer the file to the other device or browser profile. TaskFlow reads the file locally. To transfer later changes, export and restore a new copy.
+
+### Restore a copy
+
+**Restoring replaces the entire destination board, including hidden cards.** If you want to keep those tasks, first select **Eksportuj JSON** in the destination browser. Give that file a distinct name such as `before-restore.json` so you can restore it later.
+
+1. In the destination browser, select **Importuj JSON** (Import JSON) and choose the file from the source board.
+2. Check the filename and task count in **Import tablicy** (Import board). **Pusta kopia (0 zadań)** means the copy is empty. Confirming it clears all three columns, which stay empty after a reload.
+3. Select **Anuluj** (Cancel) or press Escape to keep the current board. To proceed, select **Zastąp tablicę** (Replace board).
+4. TaskFlow clears the filters and shows **Przywrócono tablicę z kopii.** (Board restored). Reload to check the cards and their order. Dates stay the same, while **Dzisiaj** and **Po terminie** reflect the destination's local day.
+
+![The Import tablicy dialog shows taskflow-2028-03-01.json with six tasks and offers Anuluj or Zastąp tablicę.](docs/restore.png)
+
+### If the restore fails
+
+An invalid file or a failed save leaves the current board and its previous save intact. Select **Zamknij** (Close) to return to the board.
+
+- **Invalid or unsupported file.** TaskFlow accepts JSON backups with `"format": "taskflow"` and `"version": 1`. The backup format has its own version number, independent of the app release. If the file is unreadable or a column, task or date is invalid, export a fresh copy from the source board or choose another backup.
+- **Storage blocked or full.** Export any changes you want to keep before leaving the page. Allow the site to store data or free up space, then try the import again. Clearing TaskFlow's site data deletes its saved board.
 
 ## Due date labels and filters
 
@@ -65,7 +91,7 @@ The available priorities are **Niski** (Low), **Średni** (Medium) and **Wysoki*
 
 TaskFlow stores the full board, including hidden cards, in `localStorage` for the current browser profile and origin (protocol, host and port). An empty board stays empty. Clearing site data removes the saved board. Changes do not sync across devices.
 
-If storage is blocked or full, a warning appears and you can keep working on the page. If a save is unreadable, TaskFlow shows the sample board and pauses saving. Only choose **Zastąp uszkodzony zapis obecną tablicą** if you want to overwrite that save with the current board.
+If storage is blocked or full, a warning appears and you can keep working on the page. If a save is unreadable, TaskFlow shows the sample board and pauses saving. You can [restore a backup](#restore-a-copy) or select **Zastąp uszkodzony zapis obecną tablicą** to overwrite the unreadable save with the board on screen.
 
 ## Run the browser tests
 
@@ -78,6 +104,8 @@ npm test
 ```
 
 Playwright starts a temporary server on port 5517 with an isolated browser context for each test. To use an existing Chromium installation, set `CHROMIUM_PATH` to its executable and skip the browser installation step.
+
+To run just the [backup tests across two browser profiles](tests/backup-roundtrip.spec.js), use `npm test -- tests/backup-roundtrip.spec.js`. They transfer a downloaded file between isolated profiles, check local date labels and cover empty and damaged copies.
 
 ## Check test results on GitHub
 
