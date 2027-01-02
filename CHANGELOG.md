@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+
+### Added
+
+- Unfinished cards show **Dzisiaj** (Today) or **Po terminie** (Overdue) next to the date. Labels update at local midnight and when you return to the tab. Moving a card to **Gotowe** removes the label and keeps the date. [PR #59](https://github.com/feel-relieved/taskflow/pull/59)
+- [Filter by due date](README.md#due-date-labels-and-filters) alongside title search and priority. **Wyczyść filtry** resets all three controls. [PR #60](https://github.com/feel-relieved/taskflow/pull/60)
+- Seven new [browser tests](README.md#run-the-browser-tests) cover date changes, midnight, moving cards, combined filters and keyboard focus.
+
+Boards saved in v0.8.0 work without conversion. TaskFlow derives labels from each card's date and column. Reloading clears the filters and restores hidden cards when browser storage is available.
+
 ## 0.8.0
 
 ### Added
