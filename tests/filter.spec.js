@@ -37,6 +37,8 @@ test("combine title and priority, then clear both by keyboard without rewriting 
   await search.fill("lipiec");
   await expect(status).toHaveText("Brak wyników");
   await filter.press("Tab");
+  await expect(page.getByRole("combobox", { name: "Filtruj według terminu" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Wyczyść filtry" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(search).toBeFocused();

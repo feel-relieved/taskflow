@@ -3,6 +3,7 @@ const searchInput = document.querySelector("#search-title");
 const clearSearchButton = document.querySelector("#clear-search");
 const searchStatus = document.querySelector("#search-status");
 const priorityFilter = document.querySelector("#priority-filter");
+const dueFilter = document.querySelector("#due-filter");
 const clearFiltersButton = document.querySelector("#clear-filters");
 const cancelButton = document.querySelector("#cancel-task");
 const dialog = document.querySelector("#task-dialog");
@@ -216,6 +217,8 @@ function refreshDueStatuses() {
     updateDueStatus(task, today);
   }
 
+  if (dueFilter.value) filterTasks();
+
   // Local midnight can be 23 or 25 hours away when clocks change.
   const midnight = new Date(now);
   midnight.setHours(24, 0, 0, 0);
@@ -295,6 +298,7 @@ for (const list of Object.values(taskLists)) {
     if (draggedTask.parentElement !== list || before !== nextVisible) {
       list.insertBefore(draggedTask, before);
       updateDueStatus(draggedTask);
+      if (dueFilter.value) filterTasks();
       saveBoard();
     }
     finishDrag();
@@ -327,6 +331,8 @@ window.addEventListener("pageshow", (event) => {
 function filterTasks() {
   const query = searchInput.value.trim().toLowerCase();
   const priority = priorityFilter.value;
+  const due = dueFilter.value;
+  const focusedCard = document.activeElement.closest("main li");
   const tasks = document.querySelectorAll("main li");
   let matches = 0;
 
@@ -335,19 +341,22 @@ function filterTasks() {
     const title = task.querySelector("span").textContent;
     const matchesTitle = title.toLowerCase().includes(query);
     const matchesPriority = !priority || task.dataset.priority === priority;
-    task.hidden = !(matchesTitle && matchesPriority);
+    const matchesDue = !due || task.dataset.dueStatus === due;
+    task.hidden = !(matchesTitle && matchesPriority && matchesDue);
     if (!task.hidden) matches++;
   }
 
   clearSearchButton.hidden = !searchInput.value;
-  clearFiltersButton.hidden = !priority;
+  clearFiltersButton.hidden = !priority && !due;
   const summary = matches ? `${matches} z ${tasks.length}` : "Brak wyników";
-  searchStatus.textContent = query || priority ? summary : "";
+  searchStatus.textContent = query || priority || due ? summary : "";
+  if (focusedCard?.hidden) focusBoardControl();
 }
 
 function focusBoardControl() {
   if (searchInput.value.trim()) searchInput.focus();
   else if (priorityFilter.value) priorityFilter.focus();
+  else if (dueFilter.value) dueFilter.focus();
   else openButton.focus();
 }
 
@@ -362,8 +371,10 @@ for (const [value, label] of priorityLabels) {
 }
 document.querySelector("#task-filters").hidden = false;
 priorityFilter.addEventListener("change", filterTasks);
+dueFilter.addEventListener("change", filterTasks);
 clearFiltersButton.addEventListener("click", () => {
   priorityFilter.value = "";
+  dueFilter.value = "";
   clearSearch();
 });
 searchInput.addEventListener("input", filterTasks);
