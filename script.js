@@ -1,3 +1,4 @@
+const exportButton = document.querySelector("#export-board");
 const openButton = document.querySelector("#open-task");
 const searchInput = document.querySelector("#search-title");
 const clearSearchButton = document.querySelector("#clear-search");
@@ -91,9 +92,8 @@ function loadBoard() {
   return null;
 }
 
-function saveBoard() {
-  if (!canSave) return;
-
+// Include hidden cards and changes that could not be written to localStorage.
+function readBoard() {
   const board = {};
   for (const [column, list] of Object.entries(taskLists)) {
     board[column] = Array.from(list.children, (task) => ({
@@ -103,9 +103,26 @@ function saveBoard() {
       dueDate: task.querySelector("time").dateTime || undefined
     }));
   }
+  return board;
+}
+
+function exportBoard() {
+  const backup = { format: "taskflow", version: 1, board: readBoard() };
+  const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `taskflow-${localDay(new Date())}.json`;
+  link.click();
+  // Give the browser time to start reading the download before releasing it.
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function saveBoard() {
+  if (!canSave) return;
 
   try {
-    localStorage.setItem(storageKey, JSON.stringify(board));
+    localStorage.setItem(storageKey, JSON.stringify(readBoard()));
     storageWarning.hidden = true;
     hint.textContent = defaultHint;
   } catch {
@@ -412,6 +429,8 @@ function clearError() {
   titleError.textContent = "";
 }
 
+exportButton.hidden = false;
+exportButton.addEventListener("click", exportBoard);
 openButton.hidden = false;
 openButton.addEventListener("click", () => openTaskForm());
 cancelButton.addEventListener("click", () => dialog.close());
