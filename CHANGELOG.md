@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0
+
+### Added
+
+- [Export the full board](README.md#save-a-copy) with **Eksportuj JSON**. The download includes hidden cards and preserves their order, languages, priorities and dates. [PR #66](https://github.com/feel-relieved/taskflow/pull/66)
+- [Restore a TaskFlow backup](README.md#restore-a-copy) with **Importuj JSON**. Check the filename and task count before replacing the board. Cancelling, selecting an invalid file or encountering a storage error leaves the existing board and save intact. [PR #67](https://github.com/feel-relieved/taskflow/pull/67)
+- [Browser tests](README.md#run-the-browser-tests) transfer a downloaded backup between independent profiles in different time zones and check empty and damaged files. [PR #68](https://github.com/feel-relieved/taskflow/pull/68)
+
+Boards saved in v0.9.0 work without conversion. The first JSON backup format uses version `1`.
+
 ## 0.9.0
 
 ### Added
