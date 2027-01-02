@@ -2,9 +2,9 @@
 
 [Open the live TaskFlow board](https://feel-relieved.github.io/taskflow/)
 
-TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Drag cards or choose their position in the edit dialog as tasks move from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done). Set optional due dates, search by title and filter by priority across all three columns.
+TaskFlow is a Kanban board built with HTML, CSS and vanilla JavaScript. Drag cards or choose their position in the edit dialog as tasks move from **Do zrobienia** (To do) through **W trakcie** (In progress) to **Gotowe** (Done). Set optional due dates and combine title search with priority and due date filters across all three columns.
 
-![Six cards on the board. In W trakcie, “Review board layout” is second, with high priority and a due date of 29.02.2028.](docs/board.png)
+![TaskFlow shows six cards. “Check the board on mobile” is overdue in Do zrobienia. “Review board layout” is due today in W trakcie.](docs/board.png)
 
 ## Run locally
 
@@ -19,16 +19,29 @@ Open [the local board](http://127.0.0.1:5500/) and press `Ctrl+C` in the termina
 
 ## Try it
 
-Start with the five sample cards in a fresh browser profile. The screenshot above shows the board after step 4.
+Start with the five sample cards in a fresh browser profile. Use your own calendar for **today** and **yesterday**. The screenshot above shows step 4 with 1 March 2028 as today.
 
-1. Select **Dodaj zadanie** (Add task), enter “Review board layout” and set **Priorytet** to **Wysoki** (High). Under **Termin (opcjonalnie)** (Optional due date), choose 29 February 2028. Select **Dodaj zadanie** in the dialog. The card appears at the top of **Do zrobienia**.
-2. Type `board` in **Szukaj zadań** (Search tasks). Three titles match. Change **Wszystkie priorytety** (All priorities) to **Wysoki**. Only the new card meets both conditions. **1 z 6** means one of six cards is visible.
-3. Select the pencil on “Review board layout”. Choose **W trakcie** under **Kolumna** (Column), then **2 z 2** under **Pozycja** (Position). Select **Zapisz zmiany** (Save changes). The other card in that column is still hidden by the priority filter.
-4. Reload the page. Both filters reset. “Review board layout” now appears below “Build the board in HTML” with **Wysoki** and a calendar icon beside **29.02.2028**.
+1. Select **Dodaj zadanie** (Add task). Enter “Review board layout”, set **Priorytet** to **Wysoki** (High) and choose **today** under **Termin (opcjonalnie)** (Optional due date). Select **Dodaj zadanie**. The new card shows **Dzisiaj** (Today).
+2. Select the pencil on “Check the board on mobile”. Choose **yesterday** and select **Zapisz zmiany** (Save changes). The card now shows **Po terminie** (Overdue).
+3. Type `board` in **Szukaj zadań** (Search tasks). Three titles match. Choose **Wysoki** under **Wszystkie priorytety** (All priorities) and **Dzisiaj** under **Wszystkie terminy** (All due dates). Only “Review board layout” matches all three filters. **1 z 6** means one of six cards is visible.
+4. Select the pencil on “Review board layout”. Choose **W trakcie** under **Kolumna** (Column), then **2 z 2** under **Pozycja** (Position). Save and select **Wyczyść filtry** (Clear filters). All six cards return. “Review board layout” is below “Build the board in HTML”.
 5. Drag “Review board layout” above “Build the board in HTML” and release when the blue line appears above it. You can also use the pencil, choose **1 z 2** and save. Reload to check that the new order persists.
-6. To restore the sample board, select the trash button on “Review board layout”, check the title and select **Usuń zadanie** (Delete task).
+6. Choose **Po terminie** in the due date filter. Only “Check the board on mobile” appears. Edit it, select **Wyczyść** (Clear) next to the date and save. **Brak wyników** (No results) appears because the card no longer matches.
+7. Select **Wyczyść filtry** to see the card again. To restore the five sample cards, select the trash button on “Review board layout”, check the title and select **Usuń zadanie** (Delete task).
 
-**Clearing filters.** Press Escape in the search box to clear only the text. When a priority is selected, **Wyczyść filtry** (Clear filters) resets both controls. Column counts reflect visible cards. **Brak wyników** means no cards match.
+## Due date labels and filters
+
+The **Wszystkie terminy** menu uses the same rules as the labels on the cards. A card must also match any active title search and priority filter.
+
+| Option | Cards included |
+| --- | --- |
+| **Wszystkie terminy** (All due dates) | Every card, including completed tasks and tasks with future dates or no date |
+| **Dzisiaj** (Today) | Unfinished tasks due on the current local day |
+| **Po terminie** (Overdue) | Unfinished tasks due before the current local day |
+
+Moving a task to **Gotowe** keeps its date and removes its label. If a date filter hides the card, choose **Wszystkie terminy** to see it again. Moving the card back restores the label if it still applies. TaskFlow checks the local date at midnight and when you return to the tab.
+
+Column counts reflect visible cards. Press Escape in the search box to clear only the text. When you select a priority or due date filter, **Wyczyść filtry** resets all three controls. Reloading also resets them. Hidden cards keep their positions.
 
 ## Set or clear a due date
 
