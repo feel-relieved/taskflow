@@ -182,6 +182,47 @@ function setTaskDueDate(task, dueDate) {
   time.setAttribute("aria-label", `Termin ${time.textContent}`);
 }
 
+function localDay(now) {
+  // Match the date input's YYYY-MM-DD format using the local calendar.
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+function updateDueStatus(task, today = localDay(new Date())) {
+  const dueDate = task.querySelector("time").dateTime;
+  let status = "";
+  if (task.parentElement !== taskLists.done && dueDate && dueDate <= today) {
+    status = dueDate === today ? "today" : "overdue";
+  }
+
+  if ((task.dataset.dueStatus || "") === status) return;
+  const label = task.querySelector(".due-status");
+  label.hidden = !status;
+  if (status) {
+    task.dataset.dueStatus = status;
+    label.textContent = status === "today" ? "Dzisiaj" : "Po terminie";
+  } else {
+    delete task.dataset.dueStatus;
+    label.textContent = "";
+  }
+}
+
+let midnightTimer;
+function refreshDueStatuses() {
+  const now = new Date();
+  const today = localDay(now);
+  for (const task of boardElement.querySelectorAll("li")) {
+    updateDueStatus(task, today);
+  }
+
+  // Local midnight can be 23 or 25 hours away when clocks change.
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  clearTimeout(midnightTimer);
+  midnightTimer = setTimeout(refreshDueStatuses, midnight - now);
+}
+
 function prepareTask(task, title = task.textContent, priority = defaultPriority, dueDate) {
   task.replaceChildren(taskCard.content.cloneNode(true));
   setTaskTitle(task, title);
@@ -253,6 +294,7 @@ for (const list of Object.values(taskLists)) {
     const nextVisible = list.querySelector(".dragging ~ li:not([hidden])");
     if (draggedTask.parentElement !== list || before !== nextVisible) {
       list.insertBefore(draggedTask, before);
+      updateDueStatus(draggedTask);
       saveBoard();
     }
     finishDrag();
@@ -273,6 +315,14 @@ if (savedBoard) {
 } else {
   document.querySelectorAll("main li").forEach((task) => prepareTask(task));
 }
+
+refreshDueStatuses();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshDueStatuses();
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) refreshDueStatuses();
+});
 
 function filterTasks() {
   const query = searchInput.value.trim().toLowerCase();
@@ -390,11 +440,13 @@ form.addEventListener("submit", (event) => {
     if (destination !== editingTask.parentElement || before !== editingTask.nextElementSibling) {
       destination.insertBefore(editingTask, before);
     }
+    updateDueStatus(editingTask);
   } else {
     const task = document.createElement("li");
     task.lang = "pl";
     prepareTask(task, title, prioritySelect.value, dueDateInput.value);
     taskLists.todo.prepend(task);
+    updateDueStatus(task);
   }
   filterTasks();
   saveBoard();

@@ -170,13 +170,24 @@ li > span {
   font-weight: 600;
 }
 
-.priority {
+.priority,
+.due-status {
   padding: 0.125rem 0.5rem;
   border-radius: 0.5rem;
   background: #eaf0fb;
   color: #35558e;
   font-size: 0.75rem;
   font-weight: 650;
+}
+
+[data-due-status="today"] .due-status {
+  background: #fff1cd;
+  color: #854500;
+}
+
+[data-due-status="overdue"] .due-status {
+  background: #ffeaeb;
+  color: #a32032;
 }
 
 [data-priority="low"] .priority {
@@ -526,6 +537,21 @@ input[aria-invalid="true"] {
       "title    title title"
       "details  edit  delete";
     padding-left: 0.875rem;
+  }
+}
+
+li[data-due-status] {
+  grid-template-areas:
+    "title   edit    delete"
+    "details details details";
+}
+
+@media (50rem < width <= 56rem) {
+  li:has(.due-date:not([hidden])) {
+    grid-template-areas:
+      "title   title   title"
+      "details details details"
+      ".       edit    delete";
   }
 }
 
